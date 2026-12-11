@@ -1570,7 +1570,8 @@ function syncTheme3Controls(){const p=$('#theme3Preset');if(p)p.value=theme3.pre
 function updateTheme3(patch,record=true){if(record)pushHistory3();theme3={...theme3,...patch};syncTheme3Controls();draw3()}
 function applyTheme3Preset(name){const presets={auto:{grid:null,edge:null,ink:null},light:{grid:'#cbd5e1',edge:'#1e293b',ink:'#0f172a'},dark:{grid:'#475569',edge:'#e2e8f0',ink:'#f8fafc'},print:{grid:'#e5e7eb',edge:'#000000',ink:'#000000'}};if(!presets[name])return;updateTheme3({preset:name,...presets[name]})}
 
-let scene='blank', rotX=-0.45, rotY=0.65, zoom3=1, drag3=false,lastX=0,lastY=0,dragVertex=null, hiddenEdges=true, showLabels=true,showPoints=true,size3=1,faceAlpha=.14, edgeWidth3=2.1, auxLineWidth3=2.4, unfoldT=0, unfoldSpeed3=1, unfoldPreset3='box-cross', unfoldBaseFace3='B', unfoldDirection3='standard', unfoldHinge3='auto', unfoldPlaying3=false, unfoldDragMode3=false, anim=null, autoRotate3=false, autoRotateRAF=0, label3Map={}, label3Color='#111827', label3Size=14, auxLabelSize3=13, vertexLabelSizes3={}, label3Offsets={}, edgeWidths3={};
+const DEFAULT_LABEL_SIZE_3D=16, DEFAULT_OBJECT_LABEL_SIZE_3D=15, DEFAULT_EDGE_WIDTH_3D=2.8, DEFAULT_LINE_WIDTH_3D=3.2, DEFAULT_VECTOR_WIDTH_3D=3.5, DEFAULT_INTERSECTION_WIDTH_3D=5, DEFAULT_COORD_LABEL_SIZE_3D=14;
+let scene='blank', rotX=-0.45, rotY=0.65, zoom3=1, drag3=false,lastX=0,lastY=0,dragVertex=null, hiddenEdges=true, showLabels=true,showPoints=true,size3=1,faceAlpha=.14, edgeWidth3=DEFAULT_EDGE_WIDTH_3D, auxLineWidth3=DEFAULT_LINE_WIDTH_3D, unfoldT=0, unfoldSpeed3=1, unfoldPreset3='box-cross', unfoldBaseFace3='B', unfoldDirection3='standard', unfoldHinge3='auto', unfoldPlaying3=false, unfoldDragMode3=false, anim=null, autoRotate3=false, autoRotateRAF=0, label3Map={}, label3Color='#111827', label3Size=DEFAULT_LABEL_SIZE_3D, auxLabelSize3=DEFAULT_OBJECT_LABEL_SIZE_3D, vertexLabelSizes3={}, label3Offsets={}, edgeWidths3={};
 function mesh(name,v,e,f,meta={}){return {name,v,e,f,meta};}
 function blankMesh3(){return mesh('Không gian trống',{},[],[],{labels:false,blank:true});}
 function cubeMesh(){return mesh('Hình lập phương ABCD.A′B′C′D′',{A:[-1,-1,-1],B:[1,-1,-1],C:[1,1,-1],D:[-1,1,-1],"A′":[-1,-1,1],"B′":[1,-1,1],"C′":[1,1,1],"D′":[-1,1,1]},[['A','B'],['B','C'],['C','D'],['D','A'],["A′","B′"],["B′","C′"],["C′","D′"],["D′","A′"],['A',"A′"],['B',"B′"],['C',"C′"],['D',"D′"]],[['A','B','C','D'],["A′","B′","C′","D′"],['A','B',"B′","A′"],['B','C',"C′","B′"],['C','D',"D′","C′"],['D','A',"A′","D′"]],{volume:8,labels:true});}
@@ -1717,7 +1718,7 @@ function replaceSolidGeom3(rec,next,sceneKey=rec?.scene){
 function saveActiveSolid3(){const s=activeSolid3();if(!s)return;s.scene=scene;s.geom=geom;s.name=geom&&geom.name||s.name;s.labelMap=label3Map;s.vertexLabelSizes=vertexLabelSizes3;s.labelOffsets=label3Offsets;s.edgeWidths=edgeWidths3;s.edgeWidth=edgeWidth3;s.faceAlpha=faceAlpha;if(s.unfold)s.unfold={...s.unfold,progress:unfoldT,speed:unfoldSpeed3,preset:unfoldPreset3,baseFace:unfoldBaseFace3,direction:unfoldDirection3,hinge:unfoldHinge3}}
 function stampSolidRefs3(obj,solidId=activeSolidId3,seen=new Set()){if(!obj||typeof obj!=='object'||seen.has(obj))return;seen.add(obj);if(['vertex','edge','vertices','face'].includes(obj.kind)&&!obj.solidId)obj.solidId=solidId;for(const v of Object.values(obj)){if(v&&typeof v==='object')stampSolidRefs3(v,solidId,seen)}}
 function stampCurrentReferences3(){const id=activeSolidId3;if(!id)return;[auxPoints3,auxLines3,auxPlanes3,auxSections3,auxMeasures3,auxFills3,auxVectors3].forEach(arr=>stampSolidRefs3(arr,id))}
-function syncSolidGlobals3(rec){if(!rec)return false;activeSolidId3=rec.id;scene=rec.scene;geom=rec.geom;label3Map=rec.labelMap||{};vertexLabelSizes3=rec.vertexLabelSizes||{};label3Offsets=rec.labelOffsets||{};edgeWidths3=rec.edgeWidths||{};edgeWidth3=rec.edgeWidth??2.1;faceAlpha=rec.faceAlpha??.14;if(rec.unfold){unfoldT=Math.max(0,Math.min(1,Number(rec.unfold.progress)||0));unfoldSpeed3=Math.max(.25,Math.min(4,Number(rec.unfold.speed)||1));unfoldPreset3=rec.unfold.preset||'box-cross';unfoldBaseFace3=rec.unfold.baseFace||'B';unfoldDirection3=rec.unfold.direction||'standard';unfoldHinge3=rec.unfold.hinge||'auto'}else{unfoldT=0;unfoldSpeed3=1;unfoldPreset3='box-cross';unfoldBaseFace3='B';unfoldDirection3='standard';unfoldHinge3='auto'}$('#name3d').textContent=`${geom.name||scene} · ${rec.id}`;if($('#edge3Width'))$('#edge3Width').value=edgeWidth3;if($('#edge3WidthValue'))$('#edge3WidthValue').textContent=(+edgeWidth3).toFixed(1);if($('#alpha'))$('#alpha').value=faceAlpha;syncUnfoldControls3();refreshVertexLabelControls3();return true}
+function syncSolidGlobals3(rec){if(!rec)return false;activeSolidId3=rec.id;scene=rec.scene;geom=rec.geom;label3Map=rec.labelMap||{};vertexLabelSizes3=rec.vertexLabelSizes||{};label3Offsets=rec.labelOffsets||{};edgeWidths3=rec.edgeWidths||{};edgeWidth3=rec.edgeWidth??DEFAULT_EDGE_WIDTH_3D;faceAlpha=rec.faceAlpha??.14;if(rec.unfold){unfoldT=Math.max(0,Math.min(1,Number(rec.unfold.progress)||0));unfoldSpeed3=Math.max(.25,Math.min(4,Number(rec.unfold.speed)||1));unfoldPreset3=rec.unfold.preset||'box-cross';unfoldBaseFace3=rec.unfold.baseFace||'B';unfoldDirection3=rec.unfold.direction||'standard';unfoldHinge3=rec.unfold.hinge||'auto'}else{unfoldT=0;unfoldSpeed3=1;unfoldPreset3='box-cross';unfoldBaseFace3='B';unfoldDirection3='standard';unfoldHinge3='auto'}$('#name3d').textContent=`${geom.name||scene} · ${rec.id}`;if($('#edge3Width'))$('#edge3Width').value=edgeWidth3;if($('#edge3WidthValue'))$('#edge3WidthValue').textContent=(+edgeWidth3).toFixed(1);if($('#alpha'))$('#alpha').value=faceAlpha;syncUnfoldControls3();refreshVertexLabelControls3();return true}
 function activateSolid3(id,redraw=true,select=true){const rec=solidById3(id);if(!rec)return false;if(activeSolidId3&&activeSolidId3!==id){stampCurrentReferences3();saveActiveSolid3()}syncSolidGlobals3(rec);if(typeof selectedFace3!=='undefined'&&selectedFace3&&selectedFace3.solidId!==rec.id)selectedFace3={solidId:rec.id,fi:baseFaceIndex3(rec)};if(select){clearSelection3(false);selectedExtra3={kind:'solid',id:rec.id,obj:rec};MathSceneCore&&MathSceneCore.scheduleSync&&MathSceneCore.scheduleSync()}refreshSelectedObjectControls3();renderSolidSceneList3();if(redraw)draw3();return true}
 function getSolidGeom3(id){if(id){const s=solidById3(id);return s?s.geom:null}const s=activeSolid3();return s?s.geom:geom}
 function getVertexPos3(name,solidId=null){const g=getSolidGeom3(solidId);return g&&g.v&&g.v[name]?g.v[name]:null}
@@ -1737,7 +1738,7 @@ function setupEmptySceneOverlay3(){const host=document.getElementById('emptyScen
  if(!host._solidDelegated3){host._solidDelegated3=true;host.addEventListener('click',e=>{const btn=e.target.closest('[data-solid3]');if(btn&&host.contains(btn))activateSolid3(btn.dataset.solid3,true,true)})}
 }
 function initSolidScene3(){const rec=makeSolidRecord3('blank',geom,{id:'K1',placeholder:true,name:'Không gian trống'});solidCounter3=2;solids3=[rec];activeSolidId3=rec.id;syncSolidGlobals3(rec)}
-let auxPoints3=[], auxLines3=[], auxPlanes3=[], auxSections3=[], auxMeasures3=[], auxFills3=[], auxVectors3=[], auxVectorCounter3=1, vectorTool3={active:false,first:null}, auxPointCounter=1, auxLineCounter=1, auxPlaneCounter=1, auxSectionCounter=1, auxMeasureCounter=1, auxFillCounter=1, fillXray3=true, dragAuxPoint=null, dragAuxLine=null, dragAuxLineT=.5, pointer3RAF=0, pointer3Latest=null, fastAuxDrag3=false, auxSpawnIndex3=0, interaction3={type:'none',id:null,t:.5,pointerId:null,offset:[0,0,0],before:null,changed:false}, history3=[], future3=[], selectMode3=false, selectedPoints3=new Set(), selectedLines3=new Set(), selectedVertex3=null, selectedEdge3=null, selectedRegion3=null, marquee3=null, parallelTool3={active:false,source:null}, intersectionTool3={active:false,first:null}, relationTool3={mode:null,first:null}, groups3=[], groupCounter3=1, selectedGroup3=null, selectedExtra3=null, lastPickStack3={x:0,y:0,candidates:[],index:0,locked:false}, presentationMode3=false, relationPlaneLayer3=0, planePreview3=null, relationPlaneBrowseAll3=false, lastPointer3Pos=null, planePreviewRAF3=0, cameraOrbitMode3=false, spaceOrbit3=false;
+let auxPoints3=[], auxLines3=[], auxPlanes3=[], auxSections3=[], auxMeasures3=[], auxFills3=[], auxVectors3=[], auxVectorCounter3=1, vectorTool3={active:false,first:null}, auxPointCounter=1, auxLineCounter=1, auxPlaneCounter=1, auxSectionCounter=1, auxMeasureCounter=1, auxFillCounter=1, fillXray3=true, dragAuxPoint=null, dragAuxLine=null, dragAuxLineT=.5, pointer3RAF=0, pointer3Latest=null, fastAuxDrag3=false, auxSpawnIndex3=0, interaction3={type:'none',id:null,t:.5,pointerId:null,offset:[0,0,0],before:null,changed:false}, history3=[], future3=[], selectMode3=false, selectedPoints3=new Set(), selectedLines3=new Set(), selectedVertex3=null, selectedEdge3=null, selectedRegion3=null, marquee3=null, parallelTool3={active:false,source:null}, intersectionTool3={active:false,first:null}, relationTool3={mode:null,first:null}, groups3=[], groupCounter3=1, selectedGroup3=null, selectedExtra3=null, lastPickStack3={x:0,y:0,candidates:[],index:0,locked:false}, presentationMode3=false, relationPlaneLayer3=0, planePreview3=null, relationPlaneBrowseAll3=false, lastPointer3Pos=null, planePreviewRAF3=0, cameraOrbitMode3=false, spaceOrbit3=false, touchPointers3=new Map(), pinchZoom3=null;
 initSolidScene3();setupEmptySceneOverlay3();
 function cloneVec3(p){return [p[0],p[1],p[2]]}
 function resetAux3(){auxPoints3=[];auxLines3=[];auxPlanes3=[];auxSections3=[];auxMeasures3=[];auxFills3=[];auxVectors3=[];auxVectorCounter3=1;vectorTool3={active:false,first:null};auxPointCounter=1;auxLineCounter=1;auxPlaneCounter=1;auxSectionCounter=1;auxMeasureCounter=1;auxFillCounter=1;auxSpawnIndex3=0;dragAuxPoint=null;dragAuxLine=null;interaction3={type:'none',id:null,t:.5,pointerId:null,offset:[0,0,0],before:null,changed:false};selectedPoints3.clear();selectedLines3.clear();selectedVertex3=null;selectedEdge3=null;selectedRegion3=null;marquee3=null;parallelTool3={active:false,source:null};intersectionTool3={active:false,first:null};relationTool3={mode:null,first:null};groups3=[];groupCounter3=1;selectedGroup3=null;selectedExtra3=null;lastPickStack3={x:0,y:0,candidates:[],index:0,locked:false};relationPlaneLayer3=0;planePreview3=null;relationPlaneBrowseAll3=false;lastPointer3Pos=null;if(planePreviewRAF3){cancelAnimationFrame(planePreviewRAF3);planePreviewRAF3=0}}
@@ -1763,13 +1764,13 @@ function restore3State(st){
   if(!st)return;
   if(typeof MathSceneGeometryScheduler3!=='undefined')MathSceneGeometryScheduler3.invalidate('restore scene');
   background3Color=validBackground3Color(st.background3Color)?st.background3Color.toLowerCase():'#f8fafc';syncBackground3Controls();xyz3=safeXYZ3(st.xyz3);syncXYZ3Controls();theme3=st.theme3&&typeof st.theme3==='object'?{preset:'auto',grid:null,edge:null,ink:null,...st.theme3}:{preset:'auto',grid:null,edge:null,ink:null};syncTheme3Controls();
-  rotX=st.rotX??-.45;rotY=st.rotY??.65;zoom3=st.zoom3??1;size3=st.size3??1;auxLineWidth3=st.auxLineWidth3??2.4;hiddenEdges=st.hiddenEdges??true;showLabels=st.showLabels??true;showPoints=st.showPoints??true;unfoldT=st.unfoldT??0;unfoldSpeed3=st.unfoldSpeed3??1;unfoldPreset3=st.unfoldPreset3||'box-cross';unfoldBaseFace3=st.unfoldBaseFace3||'B';unfoldDirection3=st.unfoldDirection3||'standard';unfoldHinge3=st.unfoldHinge3||'auto';unfoldPlaying3=false;
-  auxPoints3=(st.auxPoints3||[]).map(p=>{const q={...p};if(q.attach&&q.attach.kind==='auxPoint')q.attach={kind:'coincident',target:q.attach.target};return q});auxLines3=(st.auxLines3||[]).map(l=>({...l,kind:l.kind||'segment'}));auxPlanes3=st.auxPlanes3||[];auxSections3=st.auxSections3||[];auxMeasures3=st.auxMeasures3||[];auxFills3=st.auxFills3||[];auxVectors3=Array.isArray(st.auxVectors3)?st.auxVectors3:[];auxVectorCounter3=st.auxVectorCounter3||1;vectorTool3={active:false,first:null};fillXray3=st.fillXray3??true;auxPointCounter=st.auxPointCounter||1;auxLineCounter=st.auxLineCounter||1;auxPlaneCounter=st.auxPlaneCounter||1;auxSectionCounter=st.auxSectionCounter||1;auxMeasureCounter=st.auxMeasureCounter||1;auxFillCounter=st.auxFillCounter||1;auxSpawnIndex3=st.auxSpawnIndex3||0;label3Color=st.label3Color||'#111827';label3Size=st.label3Size||14;auxLabelSize3=st.auxLabelSize3||13;groups3=st.groups3||[];groupCounter3=st.groupCounter3||1;
+  rotX=st.rotX??-.45;rotY=st.rotY??.65;zoom3=st.zoom3??1;size3=st.size3??1;auxLineWidth3=st.auxLineWidth3??DEFAULT_LINE_WIDTH_3D;hiddenEdges=st.hiddenEdges??true;showLabels=st.showLabels??true;showPoints=st.showPoints??true;unfoldT=st.unfoldT??0;unfoldSpeed3=st.unfoldSpeed3??1;unfoldPreset3=st.unfoldPreset3||'box-cross';unfoldBaseFace3=st.unfoldBaseFace3||'B';unfoldDirection3=st.unfoldDirection3||'standard';unfoldHinge3=st.unfoldHinge3||'auto';unfoldPlaying3=false;
+  auxPoints3=(st.auxPoints3||[]).map(p=>{const q={...p};if(q.attach&&q.attach.kind==='auxPoint')q.attach={kind:'coincident',target:q.attach.target};return q});auxLines3=(st.auxLines3||[]).map(l=>({...l,kind:l.kind||'segment'}));auxPlanes3=st.auxPlanes3||[];auxSections3=st.auxSections3||[];auxMeasures3=st.auxMeasures3||[];auxFills3=st.auxFills3||[];auxVectors3=Array.isArray(st.auxVectors3)?st.auxVectors3:[];auxVectorCounter3=st.auxVectorCounter3||1;vectorTool3={active:false,first:null};fillXray3=st.fillXray3??true;auxPointCounter=st.auxPointCounter||1;auxLineCounter=st.auxLineCounter||1;auxPlaneCounter=st.auxPlaneCounter||1;auxSectionCounter=st.auxSectionCounter||1;auxMeasureCounter=st.auxMeasureCounter||1;auxFillCounter=st.auxFillCounter||1;auxSpawnIndex3=st.auxSpawnIndex3||0;label3Color=st.label3Color||'#111827';label3Size=st.label3Size||DEFAULT_LABEL_SIZE_3D;auxLabelSize3=st.auxLabelSize3||DEFAULT_OBJECT_LABEL_SIZE_3D;groups3=st.groups3||[];groupCounter3=st.groupCounter3||1;
   if(Array.isArray(st.solids3)&&st.solids3.length){
     for(const saved of st.solids3){if(saved?.geom?.meta?.altitudeFoot&&!saved.geom.v.H)try{aiSyncAltitude3(saved.geom)}catch{}}
-    solids3=st.solids3.map((q,i)=>({id:q.id||('K'+(i+1)),scene:q.scene||'cube',geom:q.geom||sceneFactories[q.scene||'cube'](),visible:q.visible!==false,placeholder:!!q.placeholder,name:q.name||(q.geom&&q.geom.name)||q.scene,labelMap:q.labelMap||{},vertexLabelSizes:q.vertexLabelSizes||{},labelOffsets:q.labelOffsets||{},edgeWidths:q.edgeWidths||{},edgeWidth:q.edgeWidth??2.1,faceAlpha:q.faceAlpha??.14,faceStyles:q.faceStyles||{},unfold:q.unfold||null}));activeSolidId3=st.activeSolidId3&&solids3.some(x=>x.id===st.activeSolidId3)?st.activeSolidId3:solids3[0].id;solidCounter3=Math.max(st.solidCounter3||1,...solids3.map(x=>+(String(x.id).replace(/\D/g,''))||0).map(n=>n+1));syncSolidGlobals3(activeSolid3());
+    solids3=st.solids3.map((q,i)=>({id:q.id||('K'+(i+1)),scene:q.scene||'cube',geom:q.geom||sceneFactories[q.scene||'cube'](),visible:q.visible!==false,placeholder:!!q.placeholder,name:q.name||(q.geom&&q.geom.name)||q.scene,labelMap:q.labelMap||{},vertexLabelSizes:q.vertexLabelSizes||{},labelOffsets:q.labelOffsets||{},edgeWidths:q.edgeWidths||{},edgeWidth:q.edgeWidth??DEFAULT_EDGE_WIDTH_3D,faceAlpha:q.faceAlpha??.14,faceStyles:q.faceStyles||{},unfold:q.unfold||null}));activeSolidId3=st.activeSolidId3&&solids3.some(x=>x.id===st.activeSolidId3)?st.activeSolidId3:solids3[0].id;solidCounter3=Math.max(st.solidCounter3||1,...solids3.map(x=>+(String(x.id).replace(/\D/g,''))||0).map(n=>n+1));syncSolidGlobals3(activeSolid3());
   }else{
-    scene=st.scene||'blank';geom=st.geom||sceneFactories[scene]();label3Map=st.label3Map||{};vertexLabelSizes3=st.vertexLabelSizes3||{};label3Offsets=st.label3Offsets||{};edgeWidths3=st.edgeWidths3||{};edgeWidth3=st.edgeWidth3??2.1;faceAlpha=st.faceAlpha??.14;solids3=[makeSolidRecord3(scene,geom,{id:'K1',placeholder:false,labelMap:label3Map,vertexLabelSizes:vertexLabelSizes3,labelOffsets:label3Offsets,edgeWidths:edgeWidths3,edgeWidth:edgeWidth3,faceAlpha})];activeSolidId3='K1';solidCounter3=2;syncSolidGlobals3(solids3[0]);stampCurrentReferences3();
+    scene=st.scene||'blank';geom=st.geom||sceneFactories[scene]();label3Map=st.label3Map||{};vertexLabelSizes3=st.vertexLabelSizes3||{};label3Offsets=st.label3Offsets||{};edgeWidths3=st.edgeWidths3||{};edgeWidth3=st.edgeWidth3??DEFAULT_EDGE_WIDTH_3D;faceAlpha=st.faceAlpha??.14;solids3=[makeSolidRecord3(scene,geom,{id:'K1',placeholder:false,labelMap:label3Map,vertexLabelSizes:vertexLabelSizes3,labelOffsets:label3Offsets,edgeWidths:edgeWidths3,edgeWidth:edgeWidth3,faceAlpha})];activeSolidId3='K1';solidCounter3=2;syncSolidGlobals3(solids3[0]);stampCurrentReferences3();
   }
   pruneDanglingAux3();
   selectedFace3=null;facePickMode3=false;selectedGroup3=null;selectedExtra3=null;intersectionTool3={active:false,first:null};relationTool3={mode:null,first:null};clearInteraction3();selectedPoints3.clear();selectedLines3.clear();selectedVertex3=null;selectedEdge3=null;selectedRegion3=null;marquee3=null;
@@ -1802,7 +1803,7 @@ function pushHistory3(state=null){const snap=state||clone3State();snap._meta=clo
 function undo3(){if(!history3.length)return notify('Không còn bước Undo 3D');const selectedVectorId=selectedExtra3?.kind==='vector'?selectedExtra3.id:null;{const snap=clone3State();snap._meta=cloneHistoryMeta();future3.push(snap)}const prev=history3.pop();restore3State(prev);restoreHistoryMeta(prev);if(selectedVectorId)selectVector3(selectedVectorId);notify('Undo 3D')}
 function redo3(){if(!future3.length)return notify('Không còn bước Redo 3D');const selectedVectorId=selectedExtra3?.kind==='vector'?selectedExtra3.id:null;{const snap=clone3State();snap._meta=cloneHistoryMeta();history3.push(snap)}const next=future3.pop();restore3State(next);restoreHistoryMeta(next);if(selectedVectorId)selectVector3(selectedVectorId);notify('Redo 3D')}
 function displayVertexLabel3(name){return Object.prototype.hasOwnProperty.call(label3Map,name)?label3Map[name]:name}
-function clampLabelSize3(v,def=13){v=+v;return Number.isFinite(v)?Math.max(9,Math.min(36,v)):def}
+function clampLabelSize3(v,def=DEFAULT_OBJECT_LABEL_SIZE_3D){v=+v;return Number.isFinite(v)?Math.max(9,Math.min(36,v)):def}
 function vertexLabelSizeFor3(name){return clampLabelSize3(vertexLabelSizes3[name],label3Size)}
 function objectLabelSize3(obj,def=auxLabelSize3){return clampLabelSize3(obj&&obj.labelSize,def)}
 function labelOffsetKey3(kind,id){return `${kind}:${id}`}
@@ -1814,7 +1815,7 @@ function edgeWidthFor3(a,b){const k=edgeStyleKey3(a,b);return Number.isFinite(+e
 function labelAnchorScreen3(kind,id){if(kind==='vertex'&&geom.v[id])return project(geom.v[id]);if(kind==='point'){const p=findAuxPoint3(id);if(p&&!p.invalid&&!p.hidden)return project(p.pos)}return null}
 function hitLabel3(px,py){if(!showLabels)return null;const cand=[];x3.save();for(const [n,p] of Object.entries(geom.v)){if(geom.meta.sphere&&n!=='O')continue;if(geom.meta.labels===false&&!geom.meta.sphere)continue;const P=project(p),off=getLabelOffset3('vertex',n,[7,-7]),text=displayVertexLabel3(n),fs=vertexLabelSizeFor3(n);x3.font=`600 ${fs}px Segoe UI`;const w=x3.measureText(text).width,x=P[0]+off[0],y=P[1]+off[1];if(px>=x-4&&px<=x+w+4&&py>=y-fs-4&&py<=y+5)cand.push({kind:'vertex',id:n,d:Math.hypot(px-x,py-y)})}for(const p of auxPoints3){if(p.invalid||p.hidden||p.showLabel===false||p.role==='parallelEndpoint')continue;const P=project(p.pos),off=getLabelOffset3('point',p.name,[8,-8]),text=p.label!=null?p.label:p.name,fs=objectLabelSize3(p);x3.font=`700 ${fs}px Segoe UI`;const w=x3.measureText(text).width,x=P[0]+off[0],y=P[1]+off[1];if(px>=x-4&&px<=x+w+4&&py>=y-fs-4&&py<=y+5)cand.push({kind:'point',id:p.name,d:Math.hypot(px-x,py-y)})}x3.restore();cand.sort((a,b)=>a.d-b.d);return cand[0]||null}
 function refreshVertexLabelControls3(preferred=null){const sel=$('#vertexLabelSelect'),inp=$('#vertexLabelText');if(!sel||!inp)return;const names=geom&&geom.meta&&geom.meta.sphere?['O']:Object.keys((geom&&geom.v)||{});const current=preferred||sel.value||names[0]||'';sel.innerHTML=names.map(n=>`<option value="${String(n).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${coreEsc(n)}</option>`).join('');if(names.includes(current))sel.value=current;else if(names.length)sel.value=names[0];inp.value=sel.value?displayVertexLabel3(sel.value):'';const col=$('#label3Color'),sz=$('#label3Size'),sv=$('#label3SizeValue');if(col)col.value=label3Color;if(sz)sz.value=label3Size;if(sv)sv.textContent=label3Size}
-function resetVertexLabels3(){pushHistory3();label3Map={};label3Offsets={};vertexLabelSizes3={};label3Color='#111827';label3Size=14;refreshVertexLabelControls3();draw3();notify('Đã đặt lại nội dung và vị trí nhãn đỉnh 3D')}
+function resetVertexLabels3(){pushHistory3();label3Map={};label3Offsets={};vertexLabelSizes3={};label3Color='#111827';label3Size=DEFAULT_LABEL_SIZE_3D;refreshVertexLabelControls3();draw3();notify('Đã đặt lại nội dung và vị trí nhãn đỉnh 3D')}
 function selectedSingleObject3(){if(selectedExtra3)return selectedExtra3;if(selectedGroup3)return {kind:'group',id:selectedGroup3,obj:groups3.find(g=>g.id===selectedGroup3)||null};if(selectedPoints3.size===1&&selectedLines3.size===0&&!selectedVertex3&&!selectedEdge3&&!selectedRegion3){const id=[...selectedPoints3][0];return {kind:'point',id,obj:findAuxPoint3(id)}}if(selectedLines3.size===1&&selectedPoints3.size===0&&!selectedVertex3&&!selectedEdge3&&!selectedRegion3){const id=[...selectedLines3][0];return {kind:'line',id,obj:findAuxLine3(id)}}if(selectedVertex3)return {kind:'vertex',id:selectedVertex3};if(selectedEdge3)return {kind:'edge',id:selectedEdge3};if(selectedRegion3)return {kind:'region',id:selectedRegion3.key};return null}
 function defaultAuxLabel3(sel){if(!sel||!sel.obj)return '';if(sel.kind==='point')return sel.obj.name;if(sel.kind==='line')return sel.obj.relation&&sel.obj.relation.type==='parallel'?`${sel.obj.name} ∥ ${sourceLabel3(sel.obj.relation.source)}`:sel.obj.name;if(sel.kind==='plane')return sel.obj.name;if(sel.kind==='section')return sel.obj.id;if(sel.kind==='measure')return sel.obj.id;return ''}
 function currentAuxLabel3(sel){if(!sel||!sel.obj)return '';return sel.obj.label!=null?sel.obj.label:defaultAuxLabel3(sel)}
@@ -2082,7 +2083,7 @@ function intersection25Refresh(){
  for(const id of ['intersection25Color','intersection25Width','intersection25Visible','intersection25Delete'])$('#'+id).disabled=!current;
  if(!current){if(!status.dataset.lastError)status.textContent=available.length<2?'Cần ít nhất hai mặt phẳng mở rộng.':'Chọn E1 và E2 rồi bấm Dựng giao tuyến.';return}
  $('#intersection25Color').value=validBackground3Color(current.color)?current.color:'#f43f5e';
- $('#intersection25Width').value=Number(current.width??4.5);$('#intersection25WidthValue').textContent=Number(current.width??4.5).toFixed(1);
+ $('#intersection25Width').value=Number(current.width??DEFAULT_INTERSECTION_WIDTH_3D);$('#intersection25WidthValue').textContent=Number(current.width??DEFAULT_INTERSECTION_WIDTH_3D).toFixed(1);
  $('#intersection25Visible').checked=!current.hidden;
  if(!status.dataset.lastError){const r=planePlaneIntersectionData3(current.relation.plane1,current.relation.plane2);status.textContent=current.name+' = '+current.relation.plane1.plane+' ∩ '+current.relation.plane2.plane+' · '+(r.status==='intersect'?'giao tuyến động':r.status==='parallel'?'đã chuyển thành song song (ẩn đường)':r.status==='coincident'?'hai mặt trùng nhau (ẩn đường)':'nguồn không hợp lệ (ẩn đường)');}
 }
@@ -2097,7 +2098,7 @@ function intersection25Create(nameA,nameB){
  if(prev)return {ok:true,line:prev,existing:true};
  const result=createPlaneIntersectionLine3(p,q);
  if(!result.ok)return {ok:false,error:relationStatusText3(result.status)};
- const l=result.line;l.highlight25=true;l.color='#f43f5e';l.width=4.5;l.showLabel=true;l.invalid=false;
+ const l=result.line;l.highlight25=true;l.color='#f43f5e';l.width=DEFAULT_INTERSECTION_WIDTH_3D;l.showLabel=true;l.invalid=false;
  resolveParallelLines3();draw3();intersection25Select(l.name);
  return {ok:true,line:l};
 }
@@ -2107,6 +2108,8 @@ function intersection25Change(update,record=true){const line=intersection25Selec
  $('#intersection25Status').dataset.lastError='';draw3();return true}
 function intersection25Setup(){
  const button=$('#intersection25Create'),status=$('#intersection25Status');
+ const defaultWidth=$('#intersection25Width'),defaultWidthValue=$('#intersection25WidthValue');
+ if(defaultWidth){defaultWidth.value=DEFAULT_INTERSECTION_WIDTH_3D;if(defaultWidthValue)defaultWidthValue.textContent=DEFAULT_INTERSECTION_WIDTH_3D.toFixed(1)}
  button.onclick=()=>{const r=intersection25Create($('#intersection25PlaneA').value,$('#intersection25PlaneB').value);status.dataset.lastError=r.ok?'':'1';status.textContent=r.ok?(r.existing?'Đã có giao tuyến ':'Đã dựng giao tuyến ')+r.line.name+'.':r.error;if(!r.ok)notify(r.error);else intersection25Select(r.line.name)};
  $('#intersection25LineSelect').onchange=e=>intersection25Select(e.target.value);
  for(const [id,key,parse] of [['intersection25Color','color',s=>s],['intersection25Width','width',Number]]){
@@ -2512,7 +2515,7 @@ function relationToolExpectsPlane3(){const m=relationTool3.mode;if(!m)return fal
 function updatePlanePreview3(delta=0,silent=false){if(!relationToolExpectsPlane3()){planePreview3=null;return false}let c;if(relationPlaneBrowseAll3)c=allPlaneCandidates3();else{if(!lastPointer3Pos){planePreview3=null;return false}c=planeCandidatesAtPixel3(lastPointer3Pos.x,lastPointer3Pos.y)}if(!c.length){planePreview3=null;if(!silent)notify(relationPlaneBrowseAll3?'Khối hiện tại không có mặt để chọn.':'Không có mặt phẳng/mặt khối dưới con trỏ.');draw3();return false}relationPlaneLayer3=Math.max(0,Math.min(c.length-1,relationPlaneLayer3+delta));const q=c[relationPlaneLayer3];planePreview3={...q,index:relationPlaneLayer3,total:c.length,browseAll:relationPlaneBrowseAll3};draw3();if(!silent)notify(`${relationPlaneBrowseAll3?'Mặt của khối':'Mặt dưới con trỏ'} ${relationPlaneLayer3+1}/${c.length}: ${q.label}. Click để chọn.`);return true}
 function cycleAllPlanes3(delta){if(!relationToolExpectsPlane3()){notify('Hãy bật một công cụ đang cần chọn mặt phẳng trước.');return false}const all=allPlaneCandidates3();if(!all.length){notify('Khối hiện tại không có mặt để chọn.');return false}const currentKey=planePreview3&&planePreview3.source?planeSourceKey3(planePreview3.source):'';let idx=currentKey?all.findIndex(q=>planeSourceKey3(q.source)===currentKey):-1;if(idx<0)idx=0;idx=(idx+delta+all.length)%all.length;relationPlaneBrowseAll3=true;relationPlaneLayer3=idx;const q=all[idx];planePreview3={...q,index:idx,total:all.length,browseAll:true};draw3();notify(`Mặt của khối ${idx+1}/${all.length}: ${q.label}. Click để chọn.`);return true}
 function previewActiveBasePlane3(){if(!relationToolExpectsPlane3()){notify('Hãy bật công cụ Chiếu điểm/Thiết diện hoặc một công cụ đang cần mặt phẳng trước.');return false}const q=activeBasePlaneCandidate3();if(!q){notify('Khối đang hoạt động chưa xác định được mặt đáy.');return false}const all=allPlaneCandidates3(),key=planeSourceKey3(q.source),idx=Math.max(0,all.findIndex(x=>planeSourceKey3(x.source)===key));relationPlaneBrowseAll3=true;relationPlaneLayer3=idx;planePreview3={...q,index:idx,total:all.length||1,browseAll:true};draw3();const ok=commitPlaneSelection3(q.source);if(!ok&&relationTool3.mode)notify(`Đã nhận diện ${q.label}; hãy hoàn tất đối tượng thứ nhất rồi bấm Dùng mặt đáy lại.`);return ok}
-function drawPlanePreview3(){if(!planePreview3)return;let pts=null;if(planePreview3.source.kind==='plane'){const pl=findAuxPlane3(planePreview3.source.plane);pts=pl&&planePatch3(pl)}else if(planePreview3.source.kind==='vertices'){const g=getSolidGeom3(planePreview3.source.solidId);pts=(planePreview3.source.names||[]).map(n=>g&&g.v&&g.v[n]).filter(Boolean);}if(!pts||pts.length<3)return;const sp=pts.map(project);x3.save();x3.fillStyle='rgba(14,165,233,.14)';x3.strokeStyle='#0284c7';x3.lineWidth=4;x3.setLineDash([8,5]);x3.beginPath();x3.moveTo(sp[0][0],sp[0][1]);for(let i=1;i<sp.length;i++)x3.lineTo(sp[i][0],sp[i][1]);x3.closePath();x3.fill();x3.stroke();x3.setLineDash([]);x3.font='700 12px Segoe UI';x3.fillStyle='#0369a1';const cx=sp.reduce((a,p)=>a+p[0],0)/sp.length,cy=sp.reduce((a,p)=>a+p[1],0)/sp.length;x3.fillText(`${planePreview3.browseAll?'mặt':'lớp'} ${planePreview3.index+1}/${planePreview3.total} · ${planePreview3.label||''}`,cx+8,cy-8);x3.restore()}
+function drawPlanePreview3(){if(!planePreview3)return;let pts=null;if(planePreview3.source.kind==='plane'){const pl=findAuxPlane3(planePreview3.source.plane);pts=pl&&planePatch3(pl)}else if(planePreview3.source.kind==='vertices'){const g=getSolidGeom3(planePreview3.source.solidId);pts=(planePreview3.source.names||[]).map(n=>g&&g.v&&g.v[n]).filter(Boolean);}if(!pts||pts.length<3)return;const sp=pts.map(project);x3.save();x3.fillStyle='rgba(14,165,233,.14)';x3.strokeStyle='#0284c7';x3.lineWidth=4;x3.setLineDash([8,5]);x3.beginPath();x3.moveTo(sp[0][0],sp[0][1]);for(let i=1;i<sp.length;i++)x3.lineTo(sp[i][0],sp[i][1]);x3.closePath();x3.fill();x3.stroke();x3.setLineDash([]);x3.font=`700 ${DEFAULT_OBJECT_LABEL_SIZE_3D}px Segoe UI`;x3.fillStyle='#0369a1';const cx=sp.reduce((a,p)=>a+p[0],0)/sp.length,cy=sp.reduce((a,p)=>a+p[1],0)/sp.length;x3.fillText(`${planePreview3.browseAll?'mặt':'lớp'} ${planePreview3.index+1}/${planePreview3.total} · ${planePreview3.label||''}`,cx+8,cy-8);x3.restore()}
 function barycentric3(P,A,B,C){const v0=vsub(B,A),v1=vsub(C,A),v2=vsub(P,A),d00=vdot(v0,v0),d01=vdot(v0,v1),d11=vdot(v1,v1),d20=vdot(v2,v0),d21=vdot(v2,v1),den=d00*d11-d01*d01;if(Math.abs(den)<1e-10)return [1,0,0];const v=(d11*d20-d01*d21)/den,w=(d00*d21-d01*d20)/den,u=1-v-w;return [u,v,w]}
 function snapAuxLine3(px,py,max=16,excludeNames=null){const hit=nearestAuxLineHit(px,py,max),l=hit&&findAuxLine3(hit.name);if(!l||l.invalid)return null;const A=findAuxPoint3(l.a),B=findAuxPoint3(l.b);if(!A||!B||(Array.isArray(excludeNames)?excludeNames.includes(A.name)||excludeNames.includes(B.name):excludeNames===A.name||excludeNames===B.name))return null;
  const Q=lineRenderEnds3(l);if(!Q)return null;const P=project(Q[0]),R2=project(Q[1]),sdx=R2[0]-P[0],sdy=R2[1]-P[1],den=sdx*sdx+sdy*sdy;if(den<1e-8)return null;
@@ -2779,7 +2782,7 @@ function vector3Create(a){const type=a.type, from=type==='between'?(a.from&&type
  const name=vector3Name(a.name||(type==='between'?(pointSourceLabel3(from)+pointSourceLabel3(to)).replace(/[^A-Za-z0-9_]/g,''):'u'+auxVectorCounter3));
  if(!name)return {ok:false,error:'Tên vectơ chỉ chứa chữ Latin, số và dấu gạch dưới, tối đa 20 ký tự.'};
  if(auxVectors3.some(v=>v.name.toLowerCase()===name.toLowerCase()))return {ok:false,error:'Vectơ '+name+' đã tồn tại; hãy dùng tên khác.'};
- const v={id:name,name,type,from:from?JSON.parse(JSON.stringify(from)):undefined,to:to?JSON.parse(JSON.stringify(to)):undefined,origin:origin?JSON.parse(JSON.stringify(origin)):{kind:'coord',pos:[0,0,0]},components:type==='components'?a.components.slice():undefined,color:'#a78bfa',width:3,arrow:12,labelSize:13,showLabel:true,hidden:false};
+  const v={id:name,name,type,from:from?JSON.parse(JSON.stringify(from)):undefined,to:to?JSON.parse(JSON.stringify(to)):undefined,origin:origin?JSON.parse(JSON.stringify(origin)):{kind:'coord',pos:[0,0,0]},components:type==='components'?a.components.slice():undefined,color:'#a78bfa',width:DEFAULT_VECTOR_WIDTH_3D,arrow:12,labelSize:DEFAULT_OBJECT_LABEL_SIZE_3D,showLabel:true,hidden:false};
  if(!vector3Ends(v))return {ok:false,error:'Không xác định được tọa độ của vectơ.'};
  pushHistory3();registerAuxObject3('vector',v);vectorTool3={active:false,first:null};setMode('3d');selectVector3(v.id);
  const ends=vector3Ends(v),coords=vsub(ends[1],ends[0]);coreRecordConstruction('Dựng vectơ '+name+' = '+vector3Fmt(coords),['3d:vector:'+v.id]);
@@ -2848,14 +2851,14 @@ function syncXYZ3QuickButton(){const b=document.getElementById('axes3QuickBtn');
 function syncXYZ3Controls(){for(const [id,key] of [['axes3Visible','visible'],['axes3Ticks','ticks'],['axes3Coordinates','coordinates']]){const e=document.getElementById(id);if(e)e.checked=xyz3[key]}for(const [id,key] of [['axes3Plane','plane'],['axes3Step','step'],['axes3Extent','extent']]){const e=document.getElementById(id);if(e)e.value=String(xyz3[key])}syncXYZ3QuickButton()}
 function xyz3Visible(p){return R(p)[2]<CAMERA_Z-.35}
 function xyz3Line(a,b,color,width=1,dash=[]){let A=a.slice(),B=b.slice();const da=R(A)[2],db=R(B)[2],limit=CAMERA_Z-.4;if(da>=limit&&db>=limit)return;if(da>=limit||db>=limit){const t=(limit-da)/(db-da),clip=A.map((v,i)=>v+t*(B[i]-v));if(da>=limit)A=clip;else B=clip}const u=project(A),v=project(B);if(!u.every(Number.isFinite)||!v.every(Number.isFinite))return;x3.strokeStyle=color;x3.lineWidth=width;x3.setLineDash(dash);x3.beginPath();x3.moveTo(u[0],u[1]);x3.lineTo(v[0],v[1]);x3.stroke();x3.setLineDash([])}
-function xyz3Text(label,p,color,dx=5,dy=-7){if(!xyz3Visible(p))return;const q=project(p);if(!q.every(Number.isFinite))return;x3.font='600 12px Segoe UI, sans-serif';x3.fillStyle=color;x3.fillText(label,q[0]+dx,q[1]+dy)}
+function xyz3Text(label,p,color,dx=5,dy=-7){if(!xyz3Visible(p))return;const q=project(p);if(!q.every(Number.isFinite))return;x3.font=`600 ${DEFAULT_COORD_LABEL_SIZE_3D}px Segoe UI, sans-serif`;x3.fillStyle=color;x3.fillText(label,q[0]+dx,q[1]+dy)}
 // The projected edges of a finite translucent floor become large gray wedges
 // while orbiting an empty scene. Keep the grid as the stable ground cue and
 // restore the soft floor tint only after a real geometric object exists.
 function drawGroundPlane3(){if(!hasRealSceneContent3())return;const n=Math.max(6,xyz3.extent),corners=[[-n,-n,0],[n,-n,0],[n,n,0],[-n,n,0]].map(project);if(corners.some(p=>!p.every(Number.isFinite)))return;x3.save();x3.fillStyle=isDarkBackground3()?'rgba(148,163,184,.055)':'rgba(148,163,184,.065)';x3.beginPath();x3.moveTo(corners[0][0],corners[0][1]);for(let k=1;k<corners.length;k++)x3.lineTo(corners[k][0],corners[k][1]);x3.closePath();x3.fill();x3.restore()}
 function drawGrid3(){if(!$('#grid').classList.contains('active')||xyz3.plane==='off')return;const n=xyz3.extent,step=xyz3.step,grid=theme3Effective().grid;x3.save();x3.globalAlpha=.55;const point=(u,v)=>xyz3.plane==='xy'?[u,v,0]:xyz3.plane==='xz'?[u,0,v]:[0,u,v];for(let u=-n;u<=n+1e-9;u+=step){xyz3Line(point(u,-n),point(u,n),grid,.8);xyz3Line(point(-n,u),point(n,u),grid,.8)}x3.restore()}
 function drawOxyz3(){if(!xyz3.visible)return;const n=xyz3.extent,colors=['#ef4444','#16a34a','#3b82f6'],basis=[[1,0,0],[0,1,0],[0,0,1]],names=['x','y','z'];x3.save();x3.lineCap='round';for(let axis=0;axis<3;axis++){const vec=basis[axis],at=t=>vec.map(v=>v*t),color=colors[axis];xyz3Line(at(-n),at(n),color,2.1);if(!xyz3Visible(at(n)))continue;const tip=project(at(n)),tail=project(at(n-.3)),dx=tip[0]-tail[0],dy=tip[1]-tail[1],len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;x3.strokeStyle=color;x3.lineWidth=2;x3.beginPath();x3.moveTo(tip[0]-ux*12-uy*5,tip[1]-uy*12+ux*5);x3.lineTo(tip[0],tip[1]);x3.lineTo(tip[0]-ux*12+uy*5,tip[1]-uy*12-ux*5);x3.stroke();xyz3Text(names[axis],at(n),color,7,-9);
-if(xyz3.ticks){const cap=Math.min(2*n/xyz3.step,80),skip=Math.max(1,Math.ceil(cap/24));for(let k=-Math.floor(n/xyz3.step);k<=Math.floor(n/xyz3.step);k+=skip){if(k===0)continue;const t=k*xyz3.step;if(Math.abs(t)>n+1e-9||!xyz3Visible(at(t)))continue;const q=project(at(t));const end=project(at(t+.05));const ddx=end[0]-q[0],ddy=end[1]-q[1],dl=Math.hypot(ddx,ddy)||1;const px=-ddy/dl,py=ddx/dl;x3.strokeStyle=color;x3.lineWidth=1.2;x3.beginPath();x3.moveTo(q[0]-px*3,q[1]-py*3);x3.lineTo(q[0]+px*3,q[1]+py*3);x3.stroke();if(k%2===0||xyz3.step>=2){x3.fillStyle=backgroundInk3('#475569','#cbd5e1');x3.font='10px Segoe UI';x3.fillText(Number(t.toFixed(5)).toString(),q[0]+px*5+2,q[1]+py*5-2)}}}}
+if(xyz3.ticks){const cap=Math.min(2*n/xyz3.step,80),skip=Math.max(1,Math.ceil(cap/24));for(let k=-Math.floor(n/xyz3.step);k<=Math.floor(n/xyz3.step);k+=skip){if(k===0)continue;const t=k*xyz3.step;if(Math.abs(t)>n+1e-9||!xyz3Visible(at(t)))continue;const q=project(at(t));const end=project(at(t+.05));const ddx=end[0]-q[0],ddy=end[1]-q[1],dl=Math.hypot(ddx,ddy)||1;const px=-ddy/dl,py=ddx/dl;x3.strokeStyle=color;x3.lineWidth=1.2;x3.beginPath();x3.moveTo(q[0]-px*3,q[1]-py*3);x3.lineTo(q[0]+px*3,q[1]+py*3);x3.stroke();if(k%2===0||xyz3.step>=2){x3.fillStyle=backgroundInk3('#475569','#cbd5e1');x3.font=`${DEFAULT_COORD_LABEL_SIZE_3D-3}px Segoe UI`;x3.fillText(Number(t.toFixed(5)).toString(),q[0]+px*5+2,q[1]+py*5-2)}}}}
 const O=project([0,0,0]);x3.fillStyle=backgroundInk3('#0f172a','#f1f5f9');x3.beginPath();x3.arc(O[0],O[1],3.4,0,Math.PI*2);x3.fill();xyz3Text('O',[0,0,0],backgroundInk3('#0f172a','#f1f5f9'),6,13);x3.restore()}
 function xyz3Format(p){return '('+p.map(v=>Number(v.toFixed(4))).join('; ')+')'}
 function xyz3FitView3(){
@@ -2866,7 +2869,7 @@ function xyz3FitView3(){
 }
 function xyz3SelectedInfo(){const p=selectedPoints3.size?findAuxPoint3([...selectedPoints3][0]):null;if(p)return {name:p.name,pos:p.pos};if(selectedVertex3&&geom?.v?.[selectedVertex3])return {name:selectedVertex3,pos:geom.v[selectedVertex3]};if(selectedExtra3?.kind==='point'){const q=findAuxPoint3(selectedExtra3.id);if(q)return {name:q.name,pos:q.pos}}if(selectedExtra3?.kind==='vertex'){const pos=getVertexPos3(selectedExtra3.id,selectedExtra3.solidId||activeSolidId3);if(pos)return {name:selectedExtra3.id,pos}}return null}
 function updateXYZ3Readout(){const e=$('#coord3Readout');if(!e)return;const s=xyz3SelectedInfo();const p=s?.pos;e.textContent=p&&p.length===3&&p.every(Number.isFinite)?s.name+' = '+xyz3Format(p)+' · đơn vị thế giới':'Chọn điểm hoặc đỉnh của khối để xem tọa độ Oxyz.'}
-function xyz3DrawPointLabels(){if(!xyz3.coordinates)return;x3.save();x3.font='11px Segoe UI';x3.fillStyle=backgroundInk3('#334155','#e2e8f0');const active=activeSolid3();if(active?.visible!==false)for(const [name,pos] of Object.entries(active.geom.v||{})){if(name==='O'&&active.geom.meta?.sphere)continue;if(!xyz3Visible(pos))continue;const p=project(pos);x3.fillText(xyz3Format(pos),p[0]+10,p[1]+19)}for(const point of auxPoints3){if(point.hidden||point.invalid||point.role==='planeDerivedControl')continue;if(!xyz3Visible(point.pos))continue;const p=project(point.pos);x3.fillText(xyz3Format(point.pos),p[0]+10,p[1]+19)}x3.restore()}
+function xyz3DrawPointLabels(){if(!xyz3.coordinates)return;x3.save();x3.font=`${DEFAULT_COORD_LABEL_SIZE_3D-2}px Segoe UI`;x3.fillStyle=backgroundInk3('#334155','#e2e8f0');const active=activeSolid3();if(active?.visible!==false)for(const [name,pos] of Object.entries(active.geom.v||{})){if(name==='O'&&active.geom.meta?.sphere)continue;if(!xyz3Visible(pos))continue;const p=project(pos);x3.fillText(xyz3Format(pos),p[0]+10,p[1]+19)}for(const point of auxPoints3){if(point.hidden||point.invalid||point.role==='planeDerivedControl')continue;if(!xyz3Visible(point.pos))continue;const p=project(point.pos);x3.fillText(xyz3Format(point.pos),p[0]+10,p[1]+19)}x3.restore()}
 
 function drawSmoothProjectedCurve3(worldFn,steps=120,color='#334155',width=1.5,hiddenDash=true,cache=null){let prev=null;x3.save();x3.strokeStyle=color;x3.lineWidth=width;for(let i=0;i<=steps;i++){const t=2*Math.PI*i/steps,p=worldFn(t),v=R(p),sp=projectViewPoint(v),hidden=hiddenDash&&cache?sampleOccludedViewPoint(v,cache):false;if(prev){x3.setLineDash(hidden?[6,5]:[]);x3.globalAlpha=hidden?.48:.9;x3.beginPath();x3.moveTo(prev[0],prev[1]);x3.lineTo(sp[0],sp[1]);x3.stroke()}prev=sp}x3.restore()}
 function spherePointHidden3(viewPoint,centerView,rView){const n=vsub(viewPoint,centerView),toCam=vsub([0,0,CAMERA_Z],viewPoint);return vdot(n,toCam)<-1e-7}
@@ -3418,10 +3421,21 @@ let pointOnAuxLineTool3=false;
 function setPointOnAuxLineTool3(on){pointOnAuxLineTool3=!!on;const b=$('#pointOnLine3Btn');if(b)b.classList.toggle('active',pointOnAuxLineTool3);notify(on?'Chọn đường phụ 3D (kể cả đường song song) để dựng điểm bám động. Nhấn Escape để hủy.':'Đã tắt công cụ Điểm trên đường.');}
 c3.tabIndex=0;c3.addEventListener('pointerdown',e=>{
   try{c3.focus({preventScroll:true})}catch{}
-  const mouse=e.pointerType==='mouse',viewerState=window.MathSceneViewerState||{},readonlyViewer=!!viewerState.readOnly,chatOnlyViewer=!!viewerState.chatOnly,forceOrbit=(mouse&&(e.button===1||e.button===2))||cameraOrbitMode3||spaceOrbit3||readonlyViewer||chatOnlyViewer;
+  const mouse=e.pointerType==='mouse',viewerState=window.MathSceneViewerState||{},readonlyViewer=!!viewerState.readOnly,chatOnlyViewer=!!viewerState.chatOnly;
+  const r=c3.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(e.pointerType==='touch'){
+    touchPointers3.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touchPointers3.size===2){
+      const pts=[...touchPointers3.values()],distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      pinchZoom3={distance:Math.max(1,distance),zoom:zoom3};clearInteraction3();c3.style.cursor='default';e.preventDefault();return;
+    }
+  }
+  const practiceToolActive=!!(vectorTool3.active||pointOnAuxLineTool3||relationTool3.mode||intersectionTool3.active||parallelTool3.active||selectMode3);
+  const practicePointHit=nearestAuxPointHit(x,y,15),practiceLineHit=nearestAuxLineHit(x,y,20);
+  const ownPracticeHit=chatOnlyViewer&&!practiceToolActive&&((practicePointHit&&!viewerState.practiceBaseAuxPointNames?.includes(practicePointHit.name))||(practiceLineHit&&!viewerState.practiceBaseAuxLineNames?.includes(practiceLineHit.name)));
+  const forceOrbit=(mouse&&(e.button===1||e.button===2))||cameraOrbitMode3||spaceOrbit3||readonlyViewer||(chatOnlyViewer&&!practiceToolActive&&!ownPracticeHit);
   if(mouse&&e.button!==0&&!forceOrbit)return;
   stopAutoRotate();resolveAuxAttachments3();
-  const r=c3.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   // v2.1.5: middle/right drag is a guaranteed camera-orbit gesture.  It bypasses
   // selection tools and hit testing, so the user can always recover the view.
   if(forceOrbit){
@@ -3532,6 +3546,13 @@ function hoverDraggable3(px,py){
 }
 c3.addEventListener('pointermove',e=>{
   const r=c3.getBoundingClientRect();lastPointer3Pos={x:e.clientX-r.left,y:e.clientY-r.top};
+  if(e.pointerType==='touch'&&touchPointers3.has(e.pointerId)){
+    touchPointers3.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinchZoom3&&touchPointers3.size>=2){
+      const pts=[...touchPointers3.values()],distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      zoom3=Math.max(.35,Math.min(2.7,pinchZoom3.zoom*(distance/Math.max(1,pinchZoom3.distance))));draw3();e.preventDefault();return;
+    }
+  }
   if(interaction3.type==='none'){
     const lh=hitLabel3(lastPointer3Pos.x,lastPointer3Pos.y);
     if(lh)c3.style.cursor='grab';else if(relationToolExpectsPlane3())c3.style.cursor='crosshair';else c3.style.cursor='grab';
@@ -3564,6 +3585,8 @@ function end3Drag(e){
   if(changed&&before)pushHistory3(before);clearInteraction3();fastAuxDrag3=false;c3.style.cursor='grab';if(redraw)requestAnimationFrame(()=>draw3());
 }
 c3.addEventListener('pointerup',end3Drag);c3.addEventListener('pointercancel',end3Drag);c3.addEventListener('lostpointercapture',end3Drag);window.addEventListener('blur',()=>end3Drag());
+c3.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;touchPointers3.delete(e.pointerId);if(touchPointers3.size<2)pinchZoom3=null;});
+c3.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')return;touchPointers3.delete(e.pointerId);if(touchPointers3.size<2)pinchZoom3=null;});
 c3.addEventListener('wheel',e=>{e.preventDefault();stopAutoRotate();zoom3=Math.max(.35,Math.min(2.7,zoom3*(e.deltaY>0?.9:1.1)));draw3()},{passive:false});
 // v2.1.5 camera diagnostics (safe to call from DevTools / automated tests)
 window.MathSceneFix29={listPlanes:()=>auxPlanes3.filter(p=>p.expanded3).map(p=>({name:p.name,hidden:!!p.hidden})),togglePlane:expanded3Toggle,removePlane:expanded3Remove,createPointOnLine:createPointOnAuxLine3,attachLine:(name,line,t)=>{const p=findAuxPoint3(name);if(!p||!findAuxLine3(line))return false;p.attach={kind:'onAuxLine3',line,t};MathSceneGeometryScheduler3.invalidate('test attachment');draw3();return true},getPoint:name=>{const p=findAuxPoint3(name);return p?{pos:p.pos.slice(),attach:JSON.parse(JSON.stringify(p.attach))}:null}};
@@ -3610,6 +3633,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{if(e.code==='Space'){spaceOrbit3=false;if(interaction3.type==='none')c3.style.cursor='grab'}});
 
 // ---------- Native 2D geometry + graph engine ----------
+const DEFAULT_LABEL_SIZE_2D=15, DEFAULT_OBJECT_LABEL_SIZE_2D=14, DEFAULT_STROKE_WIDTH_2D=2.6, DEFAULT_GRAPH_WIDTH_2D=2.8, DEFAULT_POINT_SIZE_2D=5;
 const c2=$('#c2d'), x2=c2.getContext('2d');let scale=55,panX=0,panY=0,tool2='move',drag2=false,dragPoint=null,lx=0,ly=0,pending=[],polyDraft=[],pointCounter=0,showGraphIntersections=false;
 let pts={},defs={},objs=[],graphs=[],params={},history=[],future=[],dragHistoryPushed=false,pointStyles2={};
 
@@ -3821,7 +3845,7 @@ function drawImplicitConic2(names){const k=conicCoeffs5(names);if(!k)return;cons
 function drawHyperbola2(o){const F1=pts[o.f1],F2=pts[o.f2],P0=pts[o.p];if(!F1||!F2||!P0)return;const cx=(F1.x+F2.x)/2,cy=(F1.y+F2.y)/2,c=Math.hypot(F2.x-F1.x,F2.y-F1.y)/2,a=Math.abs(Math.hypot(P0.x-F1.x,P0.y-F1.y)-Math.hypot(P0.x-F2.x,P0.y-F2.y))/2;if(a<1e-5||a>=c)return;const b=Math.sqrt(c*c-a*a),phi=Math.atan2(F2.y-F1.y,F2.x-F1.x);for(const sg of [-1,1]){x2.beginPath();for(let i=0;i<=120;i++){const t=-2.4+4.8*i/120,xx=sg*a*Math.cosh(t),yy=b*Math.sinh(t),wx=cx+xx*Math.cos(phi)-yy*Math.sin(phi),wy=cy+xx*Math.sin(phi)+yy*Math.cos(phi),Q=W(wx,wy);i?x2.lineTo(Q[0],Q[1]):x2.moveTo(Q[0],Q[1])}x2.stroke()}}
 function tangentLines2(o){const c=findObj2ById(o.circleId)&&circleGeom2(findObj2ById(o.circleId)),P=pts[o.p];if(!c||!P||c.r<1e-9)return[];const vx=P.x-c.x,vy=P.y-c.y,d=Math.hypot(vx,vy);if(d<c.r-1e-8)return[];if(Math.abs(d-c.r)<1e-7){return [{x:P.x,y:P.y,dx:-vy,dy:vx}]}const base=Math.atan2(vy,vx),alpha=Math.acos(c.r/d),out=[];for(const sg of [-1,1]){const th=base+sg*alpha,T={x:c.x+c.r*Math.cos(th),y:c.y+c.r*Math.sin(th)};out.push({x:T.x,y:T.y,dx:P.x-T.x,dy:P.y-T.y})}return out}
 
-function drawObj(o){if(o.hidden)return;x2.save();const oid=coreEnsureId(o,'o2'),sel=selected2.kind==='object'&&selected2.objectId===oid;x2.strokeStyle=sel?'#2563eb':(o.color||'#26384a');x2.fillStyle=sel?'#2563eb':(o.color||'#26384a');x2.lineWidth=sel?Math.max(3.5,o.width||2):(o.width||2);
+function drawObj(o){if(o.hidden)return;x2.save();const oid=coreEnsureId(o,'o2'),sel=selected2.kind==='object'&&selected2.objectId===oid;x2.strokeStyle=sel?'#2563eb':(o.color||'#26384a');x2.fillStyle=sel?'#2563eb':(o.color||'#26384a');x2.lineWidth=sel?Math.max(4.2,o.width||DEFAULT_STROKE_WIDTH_2D):(o.width||DEFAULT_STROKE_WIDTH_2D);
  if(['segment','line','ray','vector'].includes(o.type)){let kind=o.type==='vector'?'segment':o.type,[A,B]=lineEnds(o.a,o.b,kind),p=W(A.x,A.y),q=W(B.x,B.y);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke();if(o.type==='vector')drawArrowHead(p,q)}
  else if(o.type==='perpendicular'||o.type==='parallel'){let A=pts[o.a],B=pts[o.b],P=pts[o.p],dx=B.x-A.x,dy=B.y-A.y;if(o.type==='perpendicular'){let t=dx;dx=-dy;dy=t}let [u,v]=infLineByPointDir(P,dx,dy),p=W(u.x,u.y),q=W(v.x,v.y);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke()}
  else if(o.type==='perpbisector'){let A=pts[o.a],B=pts[o.b],P={x:(A.x+B.x)/2,y:(A.y+B.y)/2},dx=-(B.y-A.y),dy=B.x-A.x,[u,v]=infLineByPointDir(P,dx,dy),p=W(u.x,u.y),q=W(v.x,v.y);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke()}
@@ -3835,14 +3859,14 @@ function drawObj(o){if(o.hidden)return;x2.save();const oid=coreEnsureId(o,'o2'),
  else if(o.type==='hyperbola'){drawHyperbola2(o)}
  else if(o.type==='conic5'){drawImplicitConic2(o.points)}
  else if(o.type==='tangent'){for(const g of tangentLines2(o)){let [A,B]=infLineByPointDir({x:g.x,y:g.y},g.dx,g.dy),p=W(A.x,A.y),q=W(B.x,B.y);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke()}}
- else if(o.type==='polygon'){let names=o.points,ps=names.every(n=>pts[n]&&Number.isFinite(pts[n].x)&&Number.isFinite(pts[n].y))?names.map(n=>W(pts[n].x,pts[n].y)):[];if(ps.length>=3){x2.beginPath();x2.moveTo(ps[0][0],ps[0][1]);ps.slice(1).forEach(p=>x2.lineTo(p[0],p[1]));x2.closePath();if(o.fillColor){x2.save();x2.fillStyle=o.fillColor;x2.globalAlpha=Math.max(0,Math.min(1,Number(o.fillAlpha??.30)));x2.fill();x2.restore()}else if(!o.fillOnly){x2.fillStyle='rgba(37,99,235,.10)';x2.fill()}if(!o.fillOnly)x2.stroke();if(o.showArea&&!o.fillOnly){let cx=ps.reduce((a,p)=>a+p[0],0)/ps.length,cy=ps.reduce((a,p)=>a+p[1],0)/ps.length;x2.fillStyle='#7c3aed';x2.font=`700 ${o.labelSize||12}px Segoe UI`;x2.fillText('S = '+polygonAreaNames(names).toFixed(2),cx,cy)}}}
- else if(o.type==='distance'){let A=pts[o.a],B=pts[o.b],p=W(A.x,A.y),q=W(B.x,B.y),d=Math.hypot(B.x-A.x,B.y-A.y);x2.setLineDash([5,4]);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke();x2.setLineDash([]);x2.font=`600 ${o.labelSize||12}px Segoe UI`;x2.fillText(d.toFixed(2),(p[0]+q[0])/2+5,(p[1]+q[1])/2-5)}
- else if(o.type==='slope'){let A=pts[o.a],B=pts[o.b],m=(B.x===A.x)?Infinity:(B.y-A.y)/(B.x-A.x),p=W((A.x+B.x)/2,(A.y+B.y)/2);x2.font=`700 ${o.labelSize||12}px Segoe UI`;x2.fillStyle='#7c3aed';x2.fillText('m = '+(isFinite(m)?m.toFixed(3):'∞'),p[0]+6,p[1]-6)}
- else if(o.type==='angle'){let A=pts[o.a],B=pts[o.b],C=pts[o.c],u=[A.x-B.x,A.y-B.y],v=[C.x-B.x,C.y-B.y],dot=u[0]*v[0]+u[1]*v[1],lu=Math.hypot(...u),lv=Math.hypot(...v),ang=Math.acos(Math.max(-1,Math.min(1,dot/(lu*lv||1))))*180/Math.PI,P=W(B.x,B.y);x2.fillStyle='#7c3aed';x2.font=`700 ${o.labelSize||12}px Segoe UI`;x2.fillText(ang.toFixed(1)+'°',P[0]+12,P[1]-12)}
+ else if(o.type==='polygon'){let names=o.points,ps=names.every(n=>pts[n]&&Number.isFinite(pts[n].x)&&Number.isFinite(pts[n].y))?names.map(n=>W(pts[n].x,pts[n].y)):[];if(ps.length>=3){x2.beginPath();x2.moveTo(ps[0][0],ps[0][1]);ps.slice(1).forEach(p=>x2.lineTo(p[0],p[1]));x2.closePath();if(o.fillColor){x2.save();x2.fillStyle=o.fillColor;x2.globalAlpha=Math.max(0,Math.min(1,Number(o.fillAlpha??.30)));x2.fill();x2.restore()}else if(!o.fillOnly){x2.fillStyle='rgba(37,99,235,.10)';x2.fill()}if(!o.fillOnly)x2.stroke();if(o.showArea&&!o.fillOnly){let cx=ps.reduce((a,p)=>a+p[0],0)/ps.length,cy=ps.reduce((a,p)=>a+p[1],0)/ps.length;x2.fillStyle='#7c3aed';x2.font=`700 ${o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D}px Segoe UI`;x2.fillText('S = '+polygonAreaNames(names).toFixed(2),cx,cy)}}}
+ else if(o.type==='distance'){let A=pts[o.a],B=pts[o.b],p=W(A.x,A.y),q=W(B.x,B.y),d=Math.hypot(B.x-A.x,B.y-A.y);x2.setLineDash([5,4]);x2.beginPath();x2.moveTo(p[0],p[1]);x2.lineTo(q[0],q[1]);x2.stroke();x2.setLineDash([]);x2.font=`600 ${o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D}px Segoe UI`;x2.fillText(d.toFixed(2),(p[0]+q[0])/2+5,(p[1]+q[1])/2-5)}
+ else if(o.type==='slope'){let A=pts[o.a],B=pts[o.b],m=(B.x===A.x)?Infinity:(B.y-A.y)/(B.x-A.x),p=W((A.x+B.x)/2,(A.y+B.y)/2);x2.font=`700 ${o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D}px Segoe UI`;x2.fillStyle='#7c3aed';x2.fillText('m = '+(isFinite(m)?m.toFixed(3):'∞'),p[0]+6,p[1]-6)}
+ else if(o.type==='angle'){let A=pts[o.a],B=pts[o.b],C=pts[o.c],u=[A.x-B.x,A.y-B.y],v=[C.x-B.x,C.y-B.y],dot=u[0]*v[0]+u[1]*v[1],lu=Math.hypot(...u),lv=Math.hypot(...v),ang=Math.acos(Math.max(-1,Math.min(1,dot/(lu*lv||1))))*180/Math.PI,P=W(B.x,B.y);x2.fillStyle='#7c3aed';x2.font=`700 ${o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D}px Segoe UI`;x2.fillText(ang.toFixed(1)+'°',P[0]+12,P[1]-12)}
  x2.restore()}
-function drawGraphs(){graphs.filter(g=>!g.hidden).forEach((g,idx)=>{x2.strokeStyle=idx%3===0?'#2563eb':idx%3===1?'#e11d48':'#059669';x2.lineWidth=2.2;x2.beginPath();let pen=false,last=0;for(let px=0;px<=c2.width;px+=2){let x=(px-c2.width/2-panX)/scale,y;try{y=g.fn(x)}catch{y=NaN}let py=c2.height/2+panY-y*scale;if(!isFinite(py)||Math.abs(py-last)>c2.height*.55){pen=false;last=py;continue}if(!pen){x2.moveTo(px,py);pen=true}else x2.lineTo(px,py);last=py}x2.stroke();x2.fillStyle=x2.strokeStyle;x2.font='600 13px Segoe UI';x2.fillText(g.label,76,26+idx*19)});if(showGraphIntersections&&graphs.filter(g=>!g.hidden).length>1)drawIntersections()}
+function drawGraphs(){graphs.filter(g=>!g.hidden).forEach((g,idx)=>{x2.strokeStyle=idx%3===0?'#2563eb':idx%3===1?'#e11d48':'#059669';x2.lineWidth=DEFAULT_GRAPH_WIDTH_2D;x2.beginPath();let pen=false,last=0;for(let px=0;px<=c2.width;px+=2){let x=(px-c2.width/2-panX)/scale,y;try{y=g.fn(x)}catch{y=NaN}let py=c2.height/2+panY-y*scale;if(!isFinite(py)||Math.abs(py-last)>c2.height*.55){pen=false;last=py;continue}if(!pen){x2.moveTo(px,py);pen=true}else x2.lineTo(px,py);last=py}x2.stroke();x2.fillStyle=x2.strokeStyle;x2.font=`600 ${DEFAULT_LABEL_SIZE_2D}px Segoe UI`;x2.fillText(g.label,76,26+idx*19)});if(showGraphIntersections&&graphs.filter(g=>!g.hidden).length>1)drawIntersections()}
 function drawIntersections(){for(let a=0;a<graphs.length;a++)for(let b=a+1;b<graphs.length;b++){if(graphs[a].hidden||graphs[b].hidden)continue;let prevX=-20,prevD=graphs[a].fn(prevX)-graphs[b].fn(prevX);for(let x=-19.95;x<=20;x+=.05){let d=graphs[a].fn(x)-graphs[b].fn(x);if(isFinite(d)&&isFinite(prevD)&&d*prevD<0){let lo=prevX,hi=x;for(let k=0;k<25;k++){let m=(lo+hi)/2,dm=graphs[a].fn(m)-graphs[b].fn(m);if(dm*prevD<=0)hi=m;else{lo=m;prevD=dm}}let rx=(lo+hi)/2,ry=graphs[a].fn(rx),P=W(rx,ry);x2.fillStyle='#f59e0b';x2.beginPath();x2.arc(P[0],P[1],4,0,Math.PI*2);x2.fill()}prevX=x;prevD=d}}}
-function draw2(){visibility30ScheduleRefresh();resolveDefs();x2.clearRect(0,0,c2.width,c2.height);x2.fillStyle='#fbfcfe';x2.fillRect(0,0,c2.width,c2.height);drawAxes();objs.filter(o=>o.type==='polygon'&&o.fillOnly).forEach(drawObj);objs.filter(o=>!(o.type==='polygon'&&o.fillOnly)).forEach(drawObj);if(polyDraft.length>1){x2.strokeStyle='#64748b';x2.setLineDash([5,4]);x2.beginPath();polyDraft.forEach((n,i)=>{let p=W(pts[n].x,pts[n].y);i?x2.lineTo(p[0],p[1]):x2.moveTo(p[0],p[1])});x2.stroke();x2.setLineDash([])}drawGraphs();Object.entries(pts).forEach(([n,p])=>{const st=pointStyles2[n]||{};if(st.hidden)return;let P=W(p.x,p.y),sel=selected2.kind==='point'&&selected2.name===n,r=st.size||4.5;if(showPoints){x2.fillStyle='#fff';x2.strokeStyle=sel?'#f59e0b':(st.color||'#2563eb');x2.lineWidth=sel?3:2;x2.beginPath();x2.arc(P[0],P[1],sel?r+2:r,0,Math.PI*2);x2.fill();x2.stroke()}if(showLabels&&st.showLabel!==false){x2.fillStyle=st.labelColor||'#111827';x2.font=`600 ${Math.max(9,Math.min(36,st.labelSize||13))}px Segoe UI`;x2.fillText(st.label||n,P[0]+7,P[1]-7)}});if(typeof MathSceneCore!=='undefined')MathSceneCore.scheduleSync()}
+function draw2(){visibility30ScheduleRefresh();resolveDefs();x2.clearRect(0,0,c2.width,c2.height);x2.fillStyle='#fbfcfe';x2.fillRect(0,0,c2.width,c2.height);drawAxes();objs.filter(o=>o.type==='polygon'&&o.fillOnly).forEach(drawObj);objs.filter(o=>!(o.type==='polygon'&&o.fillOnly)).forEach(drawObj);if(polyDraft.length>1){x2.strokeStyle='#64748b';x2.setLineDash([5,4]);x2.beginPath();polyDraft.forEach((n,i)=>{let p=W(pts[n].x,pts[n].y);i?x2.lineTo(p[0],p[1]):x2.moveTo(p[0],p[1])});x2.stroke();x2.setLineDash([])}drawGraphs();Object.entries(pts).forEach(([n,p])=>{const st=pointStyles2[n]||{};if(st.hidden)return;let P=W(p.x,p.y),sel=selected2.kind==='point'&&selected2.name===n,r=st.size||DEFAULT_POINT_SIZE_2D;if(showPoints){x2.fillStyle='#fff';x2.strokeStyle=sel?'#f59e0b':(st.color||'#2563eb');x2.lineWidth=sel?3:2.2;x2.beginPath();x2.arc(P[0],P[1],sel?r+2:r,0,Math.PI*2);x2.fill();x2.stroke()}if(showLabels&&st.showLabel!==false){x2.fillStyle=st.labelColor||'#111827';x2.font=`600 ${Math.max(9,Math.min(36,st.labelSize||DEFAULT_LABEL_SIZE_2D))}px Segoe UI`;x2.fillText(st.label||n,P[0]+7,P[1]-7)}});if(typeof MathSceneCore!=='undefined')MathSceneCore.scheduleSync()}
 function setTool(t){tool2=t;pending=[];if(t!=='polygon')polyDraft=[];$$('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('#toolHelp').textContent=toolNames[t]||t;dsl.textContent='tool2d('+t+')';}
 $$('[data-tool]').forEach(b=>b.onclick=()=>{setMode('2d');setTool(b.dataset.tool)});
 function useToolClick(px,py){
@@ -3884,8 +3908,8 @@ function makeTriangle(){clear2(false);defs={};pts={A:{x:-2,y:-1.5},B:{x:2,y:-1.5
 
 
 // ---------- Professional 2D selection + contextual inspector ----------
-function setupInspector2(){const host=$('#inspector');if(!host||$('#inspector2'))return;const p=document.createElement('div');p.id='inspector2';p.innerHTML=`<h4>THUỘC TÍNH 2D</h4><div id="selected2Info" class="selected2Badge">Chưa chọn đối tượng.</div><label>Nhãn hiển thị<input id="selected2Label" type="text" maxlength="24" style="width:100%;margin-top:4px;border:1px solid #dce3ea;border-radius:7px;padding:6px"></label><label>Màu đối tượng<input id="selected2Color" type="color" value="#2563eb" style="width:100%;height:32px;padding:2px"></label><label id="selected2SizeWrap">Kích thước điểm / độ dày<input id="selected2Size" type="range" min="2" max="8" step="0.5" value="4.5"></label><label>Cỡ nhãn: <b><span id="selected2LabelSizeValue">13</span> px</b><input id="selected2LabelSize" type="range" min="9" max="36" step="1" value="13"></label><label class="check"><input id="selected2Visible" type="checkbox" checked> Hiện đối tượng</label><label class="check"><input id="selected2ShowLabel" type="checkbox" checked> Hiện nhãn điểm</label><div class="inspector2Grid"><button id="detachSelected2" type="button">⛓‍💥 Tách điểm</button><button id="deleteSelected2Btn" type="button">⌫ Xóa</button></div><div style="margin-top:10px;font-size:11px;color:#64748b;line-height:1.4">Điểm trên đối tượng có thể kéo trượt dọc theo đối tượng. “Tách điểm” giữ nguyên vị trí hiện tại nhưng bỏ ràng buộc.</div>`;host.insertBefore(p,host.firstChild);$('#selected2Label').oninput=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.label=e.target.value;draw2()}};$('#selected2Color').oninput=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.color=e.target.value}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.color=e.target.value}draw2()};$('#selected2Size').oninput=e=>{const v=+e.target.value;if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.size=v}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.width=v}draw2()};$('#selected2LabelSize').oninput=e=>{const v=Math.max(9,Math.min(36,+e.target.value));if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.labelSize=v}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.labelSize=v}const sv=$('#selected2LabelSizeValue');if(sv)sv.textContent=v;draw2()};$('#selected2Visible').onchange=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.hidden=!e.target.checked}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.hidden=!e.target.checked}draw2()};$('#selected2ShowLabel').onchange=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.showLabel=e.target.checked;draw2()}};$('#detachSelected2').onclick=()=>{if(selected2.kind==='point'&&defs[selected2.name]){detachPoint2(selected2.name);draw2()}else notify('Điểm đang chọn không có ràng buộc để tách')};$('#deleteSelected2Btn').onclick=deleteSelected2;refreshInspector2()}
-function refreshInspector2(){const box=$('#selected2Info');if(!box)return;const lab=$('#selected2Label'),col=$('#selected2Color'),sz=$('#selected2Size'),ls=$('#selected2LabelSize'),lsv=$('#selected2LabelSizeValue'),vis=$('#selected2Visible'),showLab=$('#selected2ShowLabel'),det=$('#detachSelected2');if(!selected2.kind){box.textContent='Chưa chọn đối tượng.';[lab,col,sz,ls,vis,showLab,det].forEach(e=>e&&(e.disabled=true));if(lsv)lsv.textContent='—';return}[lab,col,sz,ls,vis].forEach(e=>e&&(e.disabled=false));if(selected2.kind==='point'){const n=selected2.name,st=pointStyles2[n]||{},d=defs[n];box.innerHTML=`<b>Điểm ${coreEsc(st.label||n)}</b><br>${d?('Phụ thuộc: '+coreEsc(d.type)):'Điểm tự do'} · (${pts[n].x.toFixed(3)}, ${pts[n].y.toFixed(3)})`;lab.value=st.label||n;col.value=st.color||'#2563eb';sz.value=st.size||4.5;if(ls){ls.value=st.labelSize||13;if(lsv)lsv.textContent=st.labelSize||13}vis.checked=!st.hidden;showLab.disabled=false;showLab.checked=st.showLabel!==false;det.disabled=!d}else{const o=findObj2ById(selected2.objectId);if(!o){clearSelection2(false);return}box.innerHTML=`<b>${coreEsc(core2DObjectLabel(o))}</b><br>Loại: ${coreEsc(o.type)}`;lab.value=core2DObjectLabel(o);lab.disabled=true;col.value=o.color||'#26384a';sz.value=o.width||2;if(ls){ls.value=o.labelSize||12;if(lsv)lsv.textContent=o.labelSize||12}vis.checked=!o.hidden;showLab.disabled=true;showLab.checked=false;det.disabled=true}}
+function setupInspector2(){const host=$('#inspector');if(!host||$('#inspector2'))return;const p=document.createElement('div');p.id='inspector2';p.innerHTML=`<h4>THUỘC TÍNH 2D</h4><div id="selected2Info" class="selected2Badge">Chưa chọn đối tượng.</div><label>Nhãn hiển thị<input id="selected2Label" type="text" maxlength="24" style="width:100%;margin-top:4px;border:1px solid #dce3ea;border-radius:7px;padding:6px"></label><label>Màu đối tượng<input id="selected2Color" type="color" value="#2563eb" style="width:100%;height:32px;padding:2px"></label><label id="selected2SizeWrap">Kích thước điểm / độ dày<input id="selected2Size" type="range" min="2" max="8" step="0.5" value="5"></label><label>Cỡ nhãn: <b><span id="selected2LabelSizeValue">15</span> px</b><input id="selected2LabelSize" type="range" min="9" max="36" step="1" value="15"></label><label class="check"><input id="selected2Visible" type="checkbox" checked> Hiện đối tượng</label><label class="check"><input id="selected2ShowLabel" type="checkbox" checked> Hiện nhãn điểm</label><div class="inspector2Grid"><button id="detachSelected2" type="button">⛓‍💥 Tách điểm</button><button id="deleteSelected2Btn" type="button">⌫ Xóa</button></div><div style="margin-top:10px;font-size:11px;color:#64748b;line-height:1.4">Điểm trên đối tượng có thể kéo trượt dọc theo đối tượng. “Tách điểm” giữ nguyên vị trí hiện tại nhưng bỏ ràng buộc.</div>`;host.insertBefore(p,host.firstChild);$('#selected2Label').oninput=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.label=e.target.value;draw2()}};$('#selected2Color').oninput=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.color=e.target.value}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.color=e.target.value}draw2()};$('#selected2Size').oninput=e=>{const v=+e.target.value;if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.size=v}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.width=v}draw2()};$('#selected2LabelSize').oninput=e=>{const v=Math.max(9,Math.min(36,+e.target.value));if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.labelSize=v}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.labelSize=v}const sv=$('#selected2LabelSizeValue');if(sv)sv.textContent=v;draw2()};$('#selected2Visible').onchange=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.hidden=!e.target.checked}else if(selected2.kind==='object'){const o=findObj2ById(selected2.objectId);if(o)o.hidden=!e.target.checked}draw2()};$('#selected2ShowLabel').onchange=e=>{if(selected2.kind==='point'){const st=pointStyles2[selected2.name]||(pointStyles2[selected2.name]={});st.showLabel=e.target.checked;draw2()}};$('#detachSelected2').onclick=()=>{if(selected2.kind==='point'&&defs[selected2.name]){detachPoint2(selected2.name);draw2()}else notify('Điểm đang chọn không có ràng buộc để tách')};$('#deleteSelected2Btn').onclick=deleteSelected2;refreshInspector2()}
+function refreshInspector2(){const box=$('#selected2Info');if(!box)return;const lab=$('#selected2Label'),col=$('#selected2Color'),sz=$('#selected2Size'),ls=$('#selected2LabelSize'),lsv=$('#selected2LabelSizeValue'),vis=$('#selected2Visible'),showLab=$('#selected2ShowLabel'),det=$('#detachSelected2');if(!selected2.kind){box.textContent='Chưa chọn đối tượng.';[lab,col,sz,ls,vis,showLab,det].forEach(e=>e&&(e.disabled=true));if(lsv)lsv.textContent='—';return}[lab,col,sz,ls,vis].forEach(e=>e&&(e.disabled=false));if(selected2.kind==='point'){const n=selected2.name,st=pointStyles2[n]||{},d=defs[n];box.innerHTML=`<b>Điểm ${coreEsc(st.label||n)}</b><br>${d?('Phụ thuộc: '+coreEsc(d.type)):'Điểm tự do'} · (${pts[n].x.toFixed(3)}, ${pts[n].y.toFixed(3)})`;lab.value=st.label||n;col.value=st.color||'#2563eb';sz.value=st.size||DEFAULT_POINT_SIZE_2D;if(ls){ls.value=st.labelSize||DEFAULT_LABEL_SIZE_2D;if(lsv)lsv.textContent=st.labelSize||DEFAULT_LABEL_SIZE_2D}vis.checked=!st.hidden;showLab.disabled=false;showLab.checked=st.showLabel!==false;det.disabled=!d}else{const o=findObj2ById(selected2.objectId);if(!o){clearSelection2(false);return}box.innerHTML=`<b>${coreEsc(core2DObjectLabel(o))}</b><br>Loại: ${coreEsc(o.type)}`;lab.value=core2DObjectLabel(o);lab.disabled=true;col.value=o.color||'#26384a';sz.value=o.width||DEFAULT_STROKE_WIDTH_2D;if(ls){ls.value=o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D;if(lsv)lsv.textContent=o.labelSize||DEFAULT_OBJECT_LABEL_SIZE_2D}vis.checked=!o.hidden;showLab.disabled=true;showLab.checked=false;det.disabled=true}}
 setupInspector2();
 
 // ---------- GeoGebra full compatibility bridge ----------
@@ -6845,6 +6869,10 @@ if(label3ColorEl){label3ColorEl.addEventListener('pointerdown',()=>{if(mode==='3
 if(label3SizeEl){label3SizeEl.addEventListener('pointerdown',()=>{if(mode==='3d')label3SizeEl._before3=clone3State()});label3SizeEl.oninput=e=>{label3Size=+e.target.value;const v=$('#label3SizeValue');if(v)v.textContent=label3Size;draw3()};label3SizeEl.onchange=()=>{if(label3SizeEl._before3){pushHistory3(label3SizeEl._before3);label3SizeEl._before3=null}}}
 if(resetVertexLabels)resetVertexLabels.onclick=resetVertexLabels3;
 const edge3WidthEl=$('#edge3Width'),line3WidthEl=$('#line3Width'),auxLabel3SizeEl=$('#auxLabel3Size');
+if(edge3WidthEl){edge3WidthEl.value=edgeWidth3;if($('#edge3WidthValue'))$('#edge3WidthValue').textContent=edgeWidth3.toFixed(1)}
+if(line3WidthEl){line3WidthEl.value=auxLineWidth3;if($('#line3WidthValue'))$('#line3WidthValue').textContent=auxLineWidth3.toFixed(1)}
+if(label3SizeEl){label3SizeEl.value=label3Size;if($('#label3SizeValue'))$('#label3SizeValue').textContent=label3Size}
+if(auxLabel3SizeEl){auxLabel3SizeEl.value=auxLabelSize3;if($('#auxLabel3SizeValue'))$('#auxLabel3SizeValue').textContent=auxLabelSize3}
 if(auxLabel3SizeEl){auxLabel3SizeEl.addEventListener('pointerdown',()=>{if(mode==='3d')auxLabel3SizeEl._before3=clone3State()});auxLabel3SizeEl.oninput=e=>{auxLabelSize3=clampLabelSize3(e.target.value);if($('#auxLabel3SizeValue'))$('#auxLabel3SizeValue').textContent=auxLabelSize3;draw3()};auxLabel3SizeEl.onchange=()=>{if(auxLabel3SizeEl._before3){pushHistory3(auxLabel3SizeEl._before3);auxLabel3SizeEl._before3=null}}}
 
 if(edge3WidthEl){edge3WidthEl.addEventListener('pointerdown',()=>{if(mode==='3d')edge3WidthEl._before3=clone3State()});edge3WidthEl.oninput=e=>{edgeWidth3=+e.target.value;if($('#edge3WidthValue'))$('#edge3WidthValue').textContent=edgeWidth3.toFixed(1);refreshSelectedObjectControls3();draw3()};edge3WidthEl.onchange=()=>{if(edge3WidthEl._before3){pushHistory3(edge3WidthEl._before3);edge3WidthEl._before3=null}}}
@@ -11008,9 +11036,12 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     chatOpen: false,
     blockedCommands: 0,
     additiveOnly: !readOnlyRequested,
+    practiceBaseline: null,
+    practiceBaseAuxPointNames: [],
+    practiceBaseAuxLineNames: [],
   };
   window.MathSceneViewerState = state;
-  if (state.readOnly || state.chatOnly) {
+  if (state.readOnly) {
     document.addEventListener('keydown', (event) => {
       // Do not intercept editing keys while the student is typing. Vietnamese
       // IMEs use Backspace/Ctrl+Z during composition and correction.
@@ -11051,6 +11082,24 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
       .ms45-viewer-actions button:hover, .ms45-library-card button:hover { background:#28527d; }
       .ms45-viewer-actions .primary { background:#2563eb; border-color:#60a5fa; }
       .ms45-viewer-status { position:fixed; z-index:10019; left:50%; bottom:18px; transform:translateX(-50%); max-width:min(760px,calc(100vw - 28px)); padding:8px 12px; color:#dbeafe; background:rgba(15,35,59,.9); border:1px solid rgba(148,190,232,.3); border-radius:10px; box-shadow:0 8px 28px rgba(0,0,0,.22); font:12px/1.35 system-ui,sans-serif; text-align:center; }
+      html.ms45-practice .ms45-viewer-status { bottom:82px; }
+      .ms45-practice-dock { position:fixed; z-index:10021; left:50%; bottom:max(10px,env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:6px; padding:5px; color:#e6f1ff; background:rgba(11,25,43,.94); border:1px solid rgba(148,190,232,.38); border-radius:15px; box-shadow:0 12px 35px rgba(0,0,0,.3); backdrop-filter:blur(12px); font:13px/1.2 system-ui,sans-serif; }
+      .ms45-practice-dock button { min-width:67px; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid #55789e; background:#1b3859; color:#e6f1ff; border-radius:10px; padding:5px 7px; cursor:pointer; font:inherit; touch-action:manipulation; }
+      .ms45-practice-dock button:hover { background:#28527d; }
+      .ms45-practice-dock button:active { transform:translateY(1px); }
+      .ms45-practice-dock button:disabled { opacity:.42; cursor:not-allowed; }
+      .ms45-practice-dock button.active, .ms45-practice-dock button.primary { background:#2563eb; border-color:#60a5fa; }
+      .ms45-practice-dock button span { font-size:20px; line-height:1; }
+      .ms45-practice-dock button small { font-size:10px; white-space:nowrap; }
+      .ms45-practice-draw-panel { position:fixed; z-index:10022; left:50%; bottom:76px; transform:translateX(-50%); width:min(420px,calc(100vw - 24px)); display:grid; gap:8px; padding:10px; color:#e6f1ff; background:rgba(8,23,40,.97); border:1px solid #4b7098; border-radius:14px; box-shadow:0 18px 55px rgba(0,0,0,.38); font:13px/1.3 system-ui,sans-serif; }
+      .ms45-practice-draw-panel[hidden] { display:none; }
+      .ms45-practice-draw-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+      .ms45-practice-draw-head small { color:#a8c2df; font-size:10px; text-align:right; }
+      .ms45-practice-draw-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+      .ms45-practice-draw-grid button { min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid #55789e; background:#1b3859; color:#e6f1ff; border-radius:9px; padding:6px 4px; cursor:pointer; font:inherit; touch-action:manipulation; }
+      .ms45-practice-draw-grid button:hover { background:#28527d; }
+      .ms45-practice-draw-grid button span { font-size:21px; line-height:1; }
+      .ms45-practice-draw-grid button small { font-size:10px; }
       .ms45-viewer-chat { position:fixed; z-index:10018; right:16px; top:76px; width:min(380px,calc(100vw - 32px)); max-height:calc(100vh - 104px); display:none; flex-direction:column; overflow:hidden; background:rgba(8,23,40,.96); color:#e6f1ff; border:1px solid #4b7098; border-radius:14px; box-shadow:0 18px 55px rgba(0,0,0,.38); }
        .ms45-viewer-chat.open { display:flex; }
        html.ms45-readonly .ms45-viewer-chat { display:none !important; }
@@ -11072,20 +11121,21 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
       .ms45-library-card h3 { margin:0 0 5px; font-size:16px; }
       .ms45-library-card small { display:block; min-height:36px; color:#b4c9df; margin-bottom:10px; }
       .ms45-library-error { padding:12px; color:#fecaca; border:1px solid #b91c1c; border-radius:10px; background:#451a1a; }
-      @media (max-width:700px) { .ms45-viewer-bar { top:8px; padding:7px 8px; align-items:flex-start; gap:6px; } .ms45-viewer-title small { font-size:10px; } .ms45-viewer-actions { gap:4px; } .ms45-viewer-actions button { padding:6px 7px; } .ms45-viewer-status { bottom:8px; } .ms45-viewer-chat { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:min(34vh,250px); min-height:174px; max-height:none; border-radius:12px; } html.ms45-viewer .ms45-viewer-chat .chatPane { min-height:0; } html.ms45-viewer .ms45-viewer-chat .chat { min-height:0; max-height:none; flex:1 1 auto; padding:6px 8px; } html.ms45-viewer .ms45-viewer-chat .msg { max-width:96%; margin:4px 0; padding:6px 8px; font-size:12px; line-height:1.3; } html.ms45-viewer .ms45-viewer-chat .examples { display:none; } html.ms45-viewer .ms45-viewer-chat .composer { padding:6px; gap:5px; } html.ms45-viewer .ms45-viewer-chat .composer textarea { min-height:36px; max-height:58px; padding:7px; font-size:13px; } html.ms45-viewer .ms45-viewer-chat .composer .send { min-width:38px; font-size:18px; } .ms45-viewer-chat-head { padding:7px 9px; font-size:12px; } html.ms45-viewer:has(.ms45-viewer-chat.open) .ms45-viewer-status { display:none; } }
+      @media (max-width:700px) { .ms45-viewer-bar { top:8px; padding:7px 8px; align-items:flex-start; gap:6px; } .ms45-viewer-title small { font-size:10px; } .ms45-viewer-actions { gap:4px; } .ms45-viewer-actions button { min-height:38px; padding:6px 7px; } .ms45-viewer-status { bottom:8px; } html.ms45-practice .ms45-viewer-status { bottom:76px; } .ms45-practice-dock { width:calc(100vw - 16px); justify-content:space-between; gap:4px; } .ms45-practice-dock button { flex:1; min-width:0; min-height:54px; } .ms45-practice-draw-panel { bottom:76px; } .ms45-viewer-chat { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:min(34vh,250px); min-height:174px; max-height:none; border-radius:12px; } html.ms45-viewer .ms45-viewer-chat .chatPane { min-height:0; } html.ms45-viewer .ms45-viewer-chat .chat { min-height:0; max-height:none; flex:1 1 auto; padding:6px 8px; } html.ms45-viewer .ms45-viewer-chat .msg { max-width:96%; margin:4px 0; padding:6px 8px; font-size:12px; line-height:1.3; } html.ms45-viewer .ms45-viewer-chat .examples { display:none; } html.ms45-viewer .ms45-viewer-chat .composer { padding:6px; gap:5px; } html.ms45-viewer .ms45-viewer-chat .composer textarea { min-height:36px; max-height:58px; padding:7px; font-size:13px; } html.ms45-viewer .ms45-viewer-chat .composer .send { min-width:38px; font-size:18px; } .ms45-viewer-chat-head { padding:7px 9px; font-size:12px; } html.ms45-viewer:has(.ms45-viewer-chat.open) .ms45-viewer-status, html.ms45-viewer:has(.ms45-viewer-chat.open) .ms45-practice-dock { display:none; } }
     `;
     document.head.appendChild(style);
     document.documentElement.classList.add('ms45-viewer');
     if (state.readOnly) document.documentElement.classList.add('ms45-readonly');
+    if (state.chatOnly) document.documentElement.classList.add('ms45-practice');
   }
 
   function createViewerBar() {
     const bar = document.createElement('div');
     bar.className = 'ms45-viewer-bar';
     bar.id = 'viewer45Bar';
-     const hint = state.readOnly ? 'Chỉ xem · kéo để xoay góc nhìn · con lăn để zoom' : (state.chatOnly ? 'Dùng Chat AI để vẽ · kéo để xoay · con lăn để zoom' : 'Kéo để xoay · Shift + kéo để di chuyển · con lăn để zoom');
+     const hint = state.readOnly ? 'Chỉ xem · kéo để xoay góc nhìn · chụm hai ngón để zoom' : (state.chatOnly ? 'Chạm Vẽ nhanh để thêm hình · kéo để xoay · chụm hai ngón để zoom' : 'Kéo để xoay · Shift + kéo để di chuyển · con lăn để zoom');
      const chat = state.readOnly ? '' : '<button id="viewer45Chat" type="button" class="primary">💬 Chat AI</button>';
-     bar.innerHTML = `<div class="ms45-viewer-title"><strong id="viewer45Title">MathScene 3D Viewer</strong><small id="viewer45Hint">${hint}</small></div><div class="ms45-viewer-actions"><button id="viewer45Reset" type="button" title="Đặt lại góc nhìn">↺ Reset</button><button id="viewer45Fit" type="button" title="Căn mô hình vào khung nhìn">◎ Căn khung</button>${chat}<button id="viewer45Full" type="button" title="Toàn màn hình">⛶</button></div>`;
+     bar.innerHTML = `<div class="ms45-viewer-title"><strong id="viewer45Title">MathScene 3D Viewer</strong><small id="viewer45Hint">${hint}</small></div><div class="ms45-viewer-actions"><button id="viewer45Reset" type="button" title="Đặt lại góc nhìn">↺ Reset</button><button id="viewer45Fit" type="button" title="Căn mô hình vào khung nhìn">◎ Căn khung</button>${chat}<button id="viewer45Save" type="button" title="Lưu ảnh bài làm về điện thoại">📷 Ảnh</button><button id="viewer45Full" type="button" title="Toàn màn hình">⛶</button></div>`;
     document.body.appendChild(bar);
     const status = document.createElement('div');
     status.id = 'viewer45Status';
@@ -11093,6 +11143,24 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     status.textContent = 'Viewer sẵn sàng.';
     document.body.appendChild(status);
     return { bar, status };
+  }
+
+  function createPracticeDock() {
+    if (!state.chatOnly) return null;
+    const dock = document.createElement('nav');
+    dock.className = 'ms45-practice-dock';
+    dock.id = 'viewer45PracticeDock';
+    dock.setAttribute('aria-label', 'Công cụ thực hành trên điện thoại');
+    dock.innerHTML = '<button id="viewer45Undo" type="button" title="Lùi một bước vẽ"><span>↶</span><small>Lùi bước</small></button><button id="viewer45Redo" type="button" title="Làm lại một bước vừa lùi"><span>↷</span><small>Làm lại</small></button><button id="viewer45DrawToggle" type="button" class="primary" aria-expanded="false" title="Mở các công cụ vẽ nhanh"><span>✎</span><small>Vẽ nhanh</small></button><button id="viewer45Clear" type="button" title="Xóa phần em đã vẽ và giữ nguyên đề gốc"><span>⌫</span><small>Xóa nét</small></button>';
+    document.body.appendChild(dock);
+    const panel = document.createElement('section');
+    panel.className = 'ms45-practice-draw-panel';
+    panel.id = 'viewer45DrawPanel';
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Vẽ nhanh');
+    panel.innerHTML = '<div class="ms45-practice-draw-head"><strong>Vẽ nhanh</strong><small>Chạm công cụ rồi làm theo hướng dẫn trên hình</small></div><div class="ms45-practice-draw-grid"><button type="button" data-practice-tool="point"><span>●</span><small>Điểm</small></button><button type="button" data-practice-tool="segment"><span>／</span><small>Đoạn</small></button><button type="button" data-practice-tool="line"><span>↔</span><small>Đường</small></button><button type="button" data-practice-tool="vector"><span>➜</span><small>Vectơ</small></button><button type="button" data-practice-tool="plane"><span>▱</span><small>Mặt phẳng</small></button></div>';
+    document.body.appendChild(panel);
+    return { dock, panel };
   }
 
   function setStatus(text, error = false) {
@@ -11118,13 +11186,139 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     return panel;
   }
 
-  function wireViewerControls(chatPanel) {
+  function practiceHistoryCounts() {
+    try {
+      return {
+        undo: typeof history3 !== 'undefined' && Array.isArray(history3) ? history3.length : 0,
+        redo: typeof future3 !== 'undefined' && Array.isArray(future3) ? future3.length : 0,
+      };
+    } catch {
+      return { undo: 0, redo: 0 };
+    }
+  }
+
+  function updatePracticeHistoryUI() {
+    if (!state.chatOnly) return;
+    const counts = practiceHistoryCounts();
+    const undo = byId('viewer45Undo');
+    const redo = byId('viewer45Redo');
+    if (undo) {
+      undo.disabled = counts.undo === 0;
+      undo.setAttribute('aria-label', `Lùi một bước vẽ · còn ${counts.undo} bước`);
+    }
+    if (redo) {
+      redo.disabled = counts.redo === 0;
+      redo.setAttribute('aria-label', `Làm lại một bước vừa lùi · còn ${counts.redo} bước`);
+    }
+  }
+
+  function practiceHasChanges() {
+    if (!state.practiceBaseline) return practiceHistoryCounts().undo > 0 || practiceHistoryCounts().redo > 0;
+    try {
+      const current = window.MathSceneRuntime?.exportScene?.();
+      if (!current) return false;
+      const compact = (scene) => JSON.stringify({
+        threeD: scene?.threeD,
+        construction: scene?.core?.construction,
+        relations: scene?.ai?.relations,
+      });
+      return compact(current) !== compact(state.practiceBaseline);
+    } catch {
+      return practiceHistoryCounts().undo > 0 || practiceHistoryCounts().redo > 0;
+    }
+  }
+
+  function practiceHistoryAction(action) {
+    const before = practiceHistoryCounts();
+    try {
+      const fn = action === 'undo' ? (typeof undo3 === 'function' ? undo3 : null) : (typeof redo3 === 'function' ? redo3 : null);
+      if (fn) fn();
+      else byId(action === 'undo' ? 'undo' : 'redo')?.click();
+    } catch (error) {
+      setStatus(`Không thể ${action === 'undo' ? 'lùi' : 'làm lại'} bước vẽ: ${error.message}`, true);
+      return;
+    }
+    const after = practiceHistoryCounts();
+    updatePracticeHistoryUI();
+    const changed = action === 'undo' ? after.undo < before.undo : after.redo < before.redo;
+    setStatus(changed ? (action === 'undo' ? 'Đã lùi một bước vẽ.' : 'Đã làm lại một bước vẽ.') : (action === 'undo' ? 'Chưa có bước vẽ để lùi.' : 'Chưa có bước vẽ để làm lại.'));
+  }
+
+  function clearPracticeDrawing() {
+    if (!state.practiceBaseline) {
+      setStatus('Chưa có trạng thái gốc để khôi phục.', true);
+      return;
+    }
+    if (!practiceHasChanges()) {
+      setStatus('Chưa có nét vẽ thêm nào cần xóa.');
+      return;
+    }
+    if (!window.confirm('Xóa toàn bộ phần em đã vẽ và giữ nguyên đề gốc?')) return;
+    try {
+      window.MathSceneRuntime.importScene(JSON.parse(JSON.stringify(state.practiceBaseline)));
+      window.MathSceneRuntime.redraw?.();
+      state.chatOpen = false;
+      byId('viewer45ChatPanel')?.classList.remove('open');
+      byId('viewer45DrawPanel')?.setAttribute('hidden', '');
+      byId('viewer45DrawToggle')?.setAttribute('aria-expanded', 'false');
+      updatePracticeHistoryUI();
+      setStatus('Đã xóa phần em vẽ; đề gốc được giữ nguyên.');
+    } catch (error) {
+      setStatus(`Không thể khôi phục đề gốc: ${error.message}`, true);
+    }
+  }
+
+  function wirePracticeTools(practiceUi) {
+    if (!practiceUi) return;
+    const closePanel = () => {
+      practiceUi.panel.hidden = true;
+      byId('viewer45DrawToggle')?.setAttribute('aria-expanded', 'false');
+      byId('viewer45DrawToggle')?.classList.remove('active');
+    };
+    byId('viewer45Undo')?.addEventListener('click', () => practiceHistoryAction('undo'));
+    byId('viewer45Redo')?.addEventListener('click', () => practiceHistoryAction('redo'));
+    byId('viewer45Clear')?.addEventListener('click', clearPracticeDrawing);
+    byId('viewer45DrawToggle')?.addEventListener('click', () => {
+      const opening = practiceUi.panel.hidden;
+      practiceUi.panel.hidden = !opening;
+      byId('viewer45DrawToggle')?.setAttribute('aria-expanded', String(opening));
+      byId('viewer45DrawToggle')?.classList.toggle('active', opening);
+      if (opening) setStatus('Chọn Điểm, Đoạn, Đường, Vectơ hoặc Mặt phẳng.');
+    });
+    practiceUi.panel.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-practice-tool]');
+      if (!button) return;
+      const targets = { point: 'add3PointBtn', segment: 'add3LineBtn', line: 'add3InfiniteLineBtn', vector: 'add3VectorBtn', plane: 'addAuxPlane3Btn' };
+      const messages = {
+        point: 'Đã thêm một điểm 3D. Có thể kéo điểm này trên hình.',
+        segment: 'Đã thêm một đoạn 3D. Có thể kéo các đầu mút để chỉnh hình.',
+        line: 'Đã thêm một đường thẳng 3D.',
+        vector: 'Vectơ: chạm điểm đầu rồi chạm điểm cuối trên hình.',
+        plane: 'Mặt phẳng: chạm lần lượt ba điểm hoặc đỉnh để xác định mặt phẳng.',
+      };
+      const target = byId(targets[button.dataset.practiceTool]);
+      if (!target) return;
+      target.click();
+      closePanel();
+      window.setTimeout(updatePracticeHistoryUI, 0);
+      setStatus(messages[button.dataset.practiceTool] || 'Đã bật công cụ vẽ.');
+    });
+  }
+
+  function wireViewerControls(chatPanel, practiceUi) {
     byId('viewer45Reset')?.addEventListener('click', () => { byId('reset')?.click(); setStatus('Đã đặt lại góc nhìn.'); });
     byId('viewer45Fit')?.addEventListener('click', () => { byId('axes3Fit')?.click(); setStatus('Đã căn mô hình vào khung nhìn.'); });
+    byId('viewer45Save')?.addEventListener('click', () => { byId('png')?.click(); setStatus('Đã lưu ảnh bài làm về thiết bị.'); });
+    wirePracticeTools(practiceUi);
      const toggleChat = () => {
        if (!chatPanel || state.readOnly) return;
       state.chatOpen = !state.chatOpen;
       chatPanel.classList.toggle('open', state.chatOpen);
+      if (state.chatOpen && practiceUi) {
+        practiceUi.panel.hidden = true;
+        byId('viewer45DrawToggle')?.setAttribute('aria-expanded', 'false');
+        byId('viewer45DrawToggle')?.classList.remove('active');
+      }
       if (state.chatOpen) byId('prompt')?.focus();
     };
      byId('viewer45Chat')?.addEventListener('click', toggleChat);
@@ -11151,8 +11345,10 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
           return false;
         }
         setStatus('Đã gửi lệnh dựng thêm cho Chat AI.');
+        if (state.chatOnly) window.setTimeout(updatePracticeHistoryUI, 0);
       }, true);
     }
+    updatePracticeHistoryUI();
   }
 
   function decodeSceneData(raw) {
@@ -11165,6 +11361,13 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     } catch (error) {
       throw new Error('sceneData không phải JSON/base64url hợp lệ.');
     }
+  }
+
+  function capturePracticeBaseline(runtime) {
+    if (!state.chatOnly || !runtime?.exportScene) return;
+    state.practiceBaseline = runtime.exportScene();
+    state.practiceBaseAuxPointNames = (state.practiceBaseline.threeD?.auxPoints3 || []).map((item) => item.name);
+    state.practiceBaseAuxLineNames = (state.practiceBaseline.threeD?.auxLines3 || []).map((item) => item.name);
   }
 
   async function readShareScene() {
@@ -11196,6 +11399,7 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     if (result?.ok === false) throw new Error((result.problems || ['Scene không hợp lệ.']).join(' '));
     runtime.redraw?.();
     state.loaded = true;
+    capturePracticeBaseline(runtime);
     const title = scene.meta?.title || scene.library?.title || scene.title || state.sceneId || 'Scene 3D được chia sẻ';
     const titleEl = byId('viewer45Title');
     if (titleEl) titleEl.textContent = title;
@@ -11230,18 +11434,22 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
   async function init() {
     installViewerStyle();
     const { status } = createViewerBar();
+    const practiceUi = createPracticeDock();
     const chatPanel = state.readOnly ? null : createChatPanel();
-    wireViewerControls(chatPanel);
+    wireViewerControls(chatPanel, practiceUi);
     document.querySelector('[data-mode="3d"]')?.click();
     try {
       await loadShareScene();
+      if (state.chatOnly && !state.practiceBaseline) capturePracticeBaseline(window.MathSceneRuntime);
+      updatePracticeHistoryUI();
+      if (state.chatOnly) state.practiceHistoryTimer = window.setInterval(updatePracticeHistoryUI, 400);
       if (libraryRequested) await openLibrary();
     } catch (error) {
       state.loadError = error.message;
       status.textContent = error.message;
       setStatus(error.message, true);
     }
-    window.MathSceneViewer45 = Object.freeze({ version: '2.1.96-phase58', state: () => ({ ...state }), loadScene: loadShareScene, openChat: () => { if (!chatPanel || state.readOnly) return; state.chatOpen = true; chatPanel.classList.add('open'); byId('prompt')?.focus(); } });
+    window.MathSceneViewer45 = Object.freeze({ version: '2.1.104-practice-mobile', state: () => ({ ...state }), loadScene: loadShareScene, openChat: () => { if (!chatPanel || state.readOnly) return; state.chatOpen = true; chatPanel.classList.add('open'); byId('prompt')?.focus(); }, openDrawTools: () => { if (!practiceUi) return; practiceUi.panel.hidden = false; byId('viewer45DrawToggle')?.setAttribute('aria-expanded', 'true'); } });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
@@ -11339,9 +11547,9 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
         <form id="teacher46Form" class="ms46-publish-body">
           <div class="ms46-publish-grid"><label>Tên mô hình<input id="teacher46Title" required maxlength="100" placeholder="Ví dụ: Hình chóp đáy hình thang vuông"></label><label>Mã scene<input id="teacher46Id" required maxlength="60" pattern="[A-Za-z0-9-]+" placeholder="hinh-chop-thang-vuong"></label></div>
           <label>Mô tả bài học<textarea id="teacher46Description" maxlength="600" placeholder="Giả thiết, mục tiêu quan sát, gợi ý cho học sinh..."></textarea></label>
-          <label>Chế độ học sinh<select id="teacher46Mode"><option value="question">Câu hỏi · chỉ xoay, kéo góc nhìn, zoom</option><option value="practice">Thực hành · chat để vẽ thêm cục bộ</option></select></label>
+          <label>Chế độ học sinh<select id="teacher46Mode"><option value="question">Câu hỏi · chỉ xoay, kéo góc nhìn, zoom</option><option value="practice">Thực hành · chat + vẽ nhanh trên điện thoại</option></select></label>
           <label>Link Student Viewer<textarea id="teacher46Link" class="ms46-publish-link" readonly placeholder="Nhấn “Tạo link” để sinh link..."></textarea></label>
-          <p class="ms46-publish-note">Chế độ câu hỏi khóa toàn bộ thay đổi hình học; học sinh chỉ điều khiển camera. Chế độ thực hành cho phép chat dựng thêm nhưng dữ liệu chỉ nằm trên trình duyệt học sinh. Với thư viện lớn, tải JSON vào <code>scenes/&lt;ma-scene&gt;.json</code> và thêm item vào <code>scenes/library.json</code> để dùng link ngắn.</p>
+          <p class="ms46-publish-note">Chế độ câu hỏi khóa toàn bộ thay đổi hình học; học sinh chỉ điều khiển camera. Chế độ thực hành có Chat AI, Vẽ nhanh bằng chạm, Lùi bước/Làm lại, Xóa nét em vẽ và Lưu ảnh; dữ liệu chỉ nằm trên trình duyệt học sinh. Với thư viện lớn, tải JSON vào <code>scenes/&lt;ma-scene&gt;.json</code> và thêm item vào <code>scenes/library.json</code> để dùng link ngắn.</p>
           <div class="ms46-publish-actions"><button id="teacher46Generate" class="primary" type="submit">⚙ Tạo link</button><button id="teacher46Copy" type="button" disabled>▣ Sao chép link</button><button id="teacher46Open" type="button" disabled>↗ Mở thử</button><button id="teacher46Download" type="button" disabled>⇩ Tải scene JSON</button><button id="teacher46Manifest" type="button" disabled>▦ Tải mục thư viện</button></div>
           <div id="teacher46Status" class="ms46-publish-status" role="status" aria-live="polite">Sẵn sàng đóng gói scene hiện tại.</div>
         </form>
