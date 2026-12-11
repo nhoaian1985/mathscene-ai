@@ -1,0 +1,10 @@
+{
+  "name": "mathscene-ai",
+  "version": "2.1.104",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}

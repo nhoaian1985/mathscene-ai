@@ -1,0 +1,431 @@
+{
+  "format": "MathScene",
+  "version": "2.1.83-phase45",
+  "schemaVersion": 31,
+  "mode": "3d",
+  "core": {
+    "objectCounter": 1,
+    "construction": [
+      {
+        "n": 1,
+        "text": "Thêm Hình hộp chữ nhật ABCD.A′B′C′D′",
+        "refs": [
+          "3d:solid:K1"
+        ],
+        "mode": "3d",
+        "meta": {
+          "command": "scene3d"
+        },
+        "at": 1792765329318
+      }
+    ],
+    "context": {
+      "lastCreated": [
+        "3d:solid:K1"
+      ],
+      "lastSelected": [],
+      "activeMode": "3d"
+    }
+  },
+  "ai": {
+    "context": {
+      "lastCreated": [
+        "3d:solid:K1"
+      ],
+      "lastByKind": {
+        "solid": [
+          "3d:solid:K1"
+        ]
+      },
+      "lastPlan": [
+        {
+          "op": "SCENE3D",
+          "args": {
+            "scene": "cuboid"
+          },
+          "dsl": "SCENE3D CUBOID",
+          "desc": "Dựng hình hộp chữ nhật",
+          "status": "OK"
+        }
+      ],
+      "turn": 1
+    },
+    "relations": [],
+    "relationCounter": 1,
+    "problem": {
+      "raw": "",
+      "givens": [],
+      "goals": [],
+      "goalSpecs": [],
+      "proofs": [],
+      "searches": [],
+      "kind": "proof",
+      "updatedAt": 0
+    },
+    "reasonerVersion": "1.3"
+  },
+  "twoD": {
+    "pts": {},
+    "defs": {},
+    "objs": [],
+    "graphs": [],
+    "params": {},
+    "scale": 55,
+    "panX": 0,
+    "panY": 0,
+    "pointCounter": 0,
+    "pointStyles2": {}
+  },
+  "threeD": {
+    "background3Color": "#f8fafc",
+    "theme3": {
+      "preset": "auto",
+      "grid": null,
+      "edge": null,
+      "ink": null
+    },
+    "xyz3": {
+      "visible": true,
+      "ticks": true,
+      "plane": "xy",
+      "step": 1,
+      "extent": 6,
+      "coordinates": false
+    },
+    "solids3": [
+      {
+        "id": "K1",
+        "scene": "cuboid",
+        "geom": {
+          "name": "Hình hộp chữ nhật ABCD.A′B′C′D′",
+          "v": {
+            "A": [
+              -1.4,
+              -0.9,
+              -0.65
+            ],
+            "B": [
+              1.4,
+              -0.9,
+              -0.65
+            ],
+            "C": [
+              1.4,
+              0.9,
+              -0.65
+            ],
+            "D": [
+              -1.4,
+              0.9,
+              -0.65
+            ],
+            "A′": [
+              -1.4,
+              -0.9,
+              0.65
+            ],
+            "B′": [
+              1.4,
+              -0.9,
+              0.65
+            ],
+            "C′": [
+              1.4,
+              0.9,
+              0.65
+            ],
+            "D′": [
+              -1.4,
+              0.9,
+              0.65
+            ]
+          },
+          "e": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "B",
+              "C"
+            ],
+            [
+              "C",
+              "D"
+            ],
+            [
+              "D",
+              "A"
+            ],
+            [
+              "A′",
+              "B′"
+            ],
+            [
+              "B′",
+              "C′"
+            ],
+            [
+              "C′",
+              "D′"
+            ],
+            [
+              "D′",
+              "A′"
+            ],
+            [
+              "A",
+              "A′"
+            ],
+            [
+              "B",
+              "B′"
+            ],
+            [
+              "C",
+              "C′"
+            ],
+            [
+              "D",
+              "D′"
+            ]
+          ],
+          "f": [
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            [
+              "A′",
+              "B′",
+              "C′",
+              "D′"
+            ],
+            [
+              "A",
+              "B",
+              "B′",
+              "A′"
+            ],
+            [
+              "B",
+              "C",
+              "C′",
+              "B′"
+            ],
+            [
+              "C",
+              "D",
+              "D′",
+              "C′"
+            ],
+            [
+              "D",
+              "A",
+              "A′",
+              "D′"
+            ]
+          ],
+          "meta": {
+            "volume": 6.552,
+            "labels": true
+          }
+        },
+        "visible": true,
+        "placeholder": false,
+        "name": "Hình hộp chữ nhật ABCD.A′B′C′D′",
+        "labelMap": {},
+        "vertexLabelSizes": {},
+        "labelOffsets": {},
+        "edgeWidths": {},
+        "edgeWidth": 2.1,
+        "faceAlpha": 0.14,
+        "faceStyles": {},
+        "unfold": null
+      }
+    ],
+    "activeSolidId3": "K1",
+    "solidCounter3": 2,
+    "scene": "cuboid",
+    "geom": {
+      "name": "Hình hộp chữ nhật ABCD.A′B′C′D′",
+      "v": {
+        "A": [
+          -1.4,
+          -0.9,
+          -0.65
+        ],
+        "B": [
+          1.4,
+          -0.9,
+          -0.65
+        ],
+        "C": [
+          1.4,
+          0.9,
+          -0.65
+        ],
+        "D": [
+          -1.4,
+          0.9,
+          -0.65
+        ],
+        "A′": [
+          -1.4,
+          -0.9,
+          0.65
+        ],
+        "B′": [
+          1.4,
+          -0.9,
+          0.65
+        ],
+        "C′": [
+          1.4,
+          0.9,
+          0.65
+        ],
+        "D′": [
+          -1.4,
+          0.9,
+          0.65
+        ]
+      },
+      "e": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "B",
+          "C"
+        ],
+        [
+          "C",
+          "D"
+        ],
+        [
+          "D",
+          "A"
+        ],
+        [
+          "A′",
+          "B′"
+        ],
+        [
+          "B′",
+          "C′"
+        ],
+        [
+          "C′",
+          "D′"
+        ],
+        [
+          "D′",
+          "A′"
+        ],
+        [
+          "A",
+          "A′"
+        ],
+        [
+          "B",
+          "B′"
+        ],
+        [
+          "C",
+          "C′"
+        ],
+        [
+          "D",
+          "D′"
+        ]
+      ],
+      "f": [
+        [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        [
+          "A′",
+          "B′",
+          "C′",
+          "D′"
+        ],
+        [
+          "A",
+          "B",
+          "B′",
+          "A′"
+        ],
+        [
+          "B",
+          "C",
+          "C′",
+          "B′"
+        ],
+        [
+          "C",
+          "D",
+          "D′",
+          "C′"
+        ],
+        [
+          "D",
+          "A",
+          "A′",
+          "D′"
+        ]
+      ],
+      "meta": {
+        "volume": 6.552,
+        "labels": true
+      }
+    },
+    "rotX": -0.45,
+    "rotY": 0.65,
+    "zoom3": 1,
+    "size3": 1,
+    "faceAlpha": 0.14,
+    "edgeWidth3": 2.1,
+    "auxLineWidth3": 2.4,
+    "hiddenEdges": true,
+    "showLabels": true,
+    "showPoints": true,
+    "unfoldT": 0,
+    "unfoldSpeed3": 1,
+    "unfoldPreset3": "box-cross",
+    "unfoldBaseFace3": "B",
+    "unfoldDirection3": "standard",
+    "unfoldHinge3": "auto",
+    "auxPoints3": [],
+    "auxLines3": [],
+    "auxPlanes3": [],
+    "auxSections3": [],
+    "auxMeasures3": [],
+    "auxFills3": [],
+    "auxVectors3": [],
+    "auxVectorCounter3": 1,
+    "fillXray3": true,
+    "auxPointCounter": 1,
+    "auxLineCounter": 1,
+    "auxPlaneCounter": 1,
+    "auxSectionCounter": 1,
+    "auxMeasureCounter": 1,
+    "auxFillCounter": 1,
+    "auxSpawnIndex3": 0,
+    "label3Map": {},
+    "label3Color": "#111827",
+    "label3Size": 14,
+    "auxLabelSize3": 13,
+    "vertexLabelSizes3": {},
+    "label3Offsets": {},
+    "edgeWidths3": {},
+    "groups3": [],
+    "groupCounter3": 1
+  }
+}

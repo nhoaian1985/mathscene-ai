@@ -1,0 +1,16 @@
+{
+  "format": "MathSceneLibrary",
+  "version": 1,
+  "title": "MathScene AI · Thư viện câu hỏi 3D",
+  "items": [
+    {
+      "id": "demo-cuboid",
+      "title": "Hình hộp chữ nhật mẫu",
+      "description": "Câu hỏi mẫu: học sinh chỉ xoay góc nhìn và zoom; hình học được khóa.",
+      "category": "Hình học không gian",
+      "mode": "question",
+      "readOnly": true,
+      "sceneFile": "scenes/demo-cuboid.json"
+    }
+  ]
+}
