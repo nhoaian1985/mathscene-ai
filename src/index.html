@@ -281,6 +281,8 @@
 .ms12-plan{margin:0;padding-left:24px;display:grid;gap:5px}.ms12-planRow{border:1px solid #e2e8f0;border-left:4px solid #94a3b8;border-radius:7px;padding:7px 8px;display:flex;justify-content:space-between;gap:8px;font-size:11px}.ms12-planRow[data-risk=write]{border-left-color:#f59e0b;background:#fffbeb}.ms12-planRow[data-risk=deny]{border-left-color:#ef4444;background:#fef2f2}.ms12-planRow code{color:#64748b;font-size:10px;white-space:nowrap}.ms12-diff{max-height:190px;overflow:auto;margin:0;padding:10px;background:#0f172a;color:#cbd5e1;border-radius:8px;font:10px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.ms12-transactions{display:grid;gap:5px}.ms12-transaction{border:1px solid #e2e8f0;border-radius:7px;padding:7px 8px;display:flex;justify-content:space-between;gap:8px;font-size:10px}.ms12-transaction small{color:#64748b}.ms12-empty{color:#64748b;font-size:11px;padding:6px}.ms12-hint{margin:0;color:#64748b;font-size:10px;line-height:1.45}
 @media(max-width:600px){.ms12-overlay{padding:12px}.ms12-panel{max-height:calc(100vh - 24px)}.ms12-permission,.ms12-summary{grid-template-columns:1fr 1fr}.ms12-planRow{display:grid}.ms12-planRow code{white-space:normal}}
 .ms13-backend{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:7px;padding:9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px}.ms13-field{display:grid;gap:4px;color:#475569;font-size:10px;font-weight:700}.ms13-field input,.ms13-field select{min-width:0;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#172033;padding:7px;font-size:11px}.ms13-backendHint{grid-column:1/-1;color:#64748b;font-size:10px;font-weight:400;line-height:1.35}.ms13-backendHint code{color:#334155}@media(max-width:600px){.ms13-backend{grid-template-columns:1fr}.ms13-backendHint{grid-column:auto}}
+.chatPane .paneTitle{flex-wrap:wrap}.chatAiModeControl{display:flex;align-items:center;gap:4px;color:#bfd4ec;font-size:10px;font-weight:700;white-space:nowrap}.chatAiModeControl select{max-width:125px;border:1px solid #385372;border-radius:6px;background:#102136;color:#e5effb;padding:4px 5px;font-size:10px}.chatAiModeControl select:focus{outline:2px solid #60a5fa;outline-offset:1px}.chatAiSettings31a{border:1px solid #385372;background:#102136;color:#dbeafe;border-radius:6px;padding:4px 6px;cursor:pointer;font-size:11px}.chatAiSettings31a:hover{background:#1e3a5f}.chatAiStatus31a{display:block;margin:2px 9px 0;color:#8fb0d1;font-size:10px;line-height:1.35;min-height:14px}.chatAiStatus31a[data-kind=busy]{color:#fde68a}.chatAiStatus31a[data-kind=remote]{color:#86efac}.chatAiStatus31a[data-kind=error]{color:#fca5a5}
+@media(max-width:390px){.chatPane .paneTitle{gap:4px;padding-left:8px;padding-right:8px}.chatSizeControl select{max-width:72px}.chatAiModeControl select{max-width:82px}.chatAiSettings31a{padding-left:5px;padding-right:5px}}
 
 
 </style>
@@ -294,10 +296,11 @@
     <div class="status"><span class="statusText"><span class="dot"></span>Native offline + GeoGebra compatibility bridge</span><button id="clearChatBtn" class="clearChatBtn" type="button" title="Xóa toàn bộ hội thoại nhưng giữ nguyên hình">🗑 Xóa chat</button></div>
     <div class="sideWorkspace" id="sideWorkspace">
       <section class="chatPane">
-        <div class="paneTitle"><span>CHAT AI</span><label class="chatSizeControl" for="chatSize31a">Khung chat <select id="chatSize31a" aria-label="Chỉnh kích thước khung Chat AI"><option value="compact">Nhỏ</option><option value="expanded">Lớn</option><option value="collapsed">Thu gọn</option></select></label></div>
+        <div class="paneTitle"><span>CHAT AI</span><label class="chatSizeControl" for="chatSize31a">Khung chat <select id="chatSize31a" aria-label="Chỉnh kích thước khung Chat AI"><option value="compact">Nhỏ</option><option value="expanded">Lớn</option><option value="collapsed">Thu gọn</option></select></label><label class="chatAiModeControl" for="chatAiMode31a">AI <select id="chatAiMode31a" aria-label="Chế độ hiểu lệnh của Chat AI"><option value="fallback">Tự động</option><option value="local">Offline</option><option value="remote">Remote</option></select></label><button id="chatAiSettings31a" class="chatAiSettings31a" type="button" title="Mở cấu hình AI planner, endpoint và model">⚙</button></div>
         <div id="chat" class="chat"></div>
       </section>
       <form id="form" class="composer"><textarea id="prompt" rows="2" placeholder="Mô tả hình hoặc nhập lệnh GeoGebra..."></textarea><button class="send">➤</button></form>
+      <small id="chatAiStatus31a" class="chatAiStatus31a" aria-live="polite"></small>
       <details id="language31Guide" style="margin:3px 9px 5px;background:#142439;border:1px solid #29405c;border-radius:9px;padding:6px 9px;color:#cbdcf3;font-size:11px"><summary style="cursor:pointer;font-weight:700">🧠 Ngôn ngữ vẽ hình · Gợi ý lệnh</summary><div style="margin-top:7px;line-height:1.6">Hiểu các cách nói tương đương, nhiều bước; hỏi lại nếu thiếu điểm hoặc cạnh nguồn. Dựng hình theo quy tắc hình học offline, không tự đoán tọa độ khi đề thiếu dữ kiện.</div><div id="language31Examples" style="display:flex;flex-wrap:wrap;gap:5px;margin:7px 0"></div><div id="language31Status" aria-live="polite" style="font-size:11px;padding:6px;border-radius:5px;background:#102136">Chưa có lệnh mới.</div></details>
       <section id="sideTools" class="sideTools">
         <div class="paneTitle toolPaneTitle"><span>CÔNG CỤ</span><button type="button" id="focusTools31a" class="toolsFocus31a" title="Thu gọn lịch sử chat và gợi ý, dành nhiều chiều cao hơn cho danh sách công cụ">⇧ Ưu tiên công cụ</button></div>
@@ -4786,8 +4789,69 @@ function aiResolvePlaceholder(v){if(v==='$LAST')return MathSceneAI.context.lastC
 function aiRefToPlaneSource(ref){ref=aiResolvePlaceholder(ref);if(!ref)return null;if(ref.startsWith('3d:plane:'))return {kind:'plane',plane:ref.split(':').slice(2).join(':')};return aiPlaneSource(ref)}
 function aiRefToPointSource(ref){ref=aiResolvePlaceholder(ref);if(!ref)return null;if(ref.startsWith('3d:point:'))return {kind:'point',name:ref.split(':').slice(2).join(':')};return aiPointSource(ref)}
 function aiStep(op,args={},dsl='',desc=''){return {op,args,dsl:dsl||op,desc:desc||op}}
-function aiSplitClauses(raw){
- const input=String(raw||'').replace(/\s+(?:rồi|sau đó|sau do|đồng thời|dong thoi)\s+/gi,'; ').replace(/,\s+(?=(?:lấy|lay|gọi|goi|nối|noi|kẻ|ke|dựng|dung|vẽ|ve|tạo|tao|qua)\s+[^,.;]+)/gi,'; ');
+ // Keep structural validation separate from execution. This catches malformed
+ // plans before a transaction starts, while geometry/reference validation
+ // remains authoritative in each executor (some references are created by an
+ // earlier step in the same plan).
+ const AI_PLAN_REQUIRED_FIELDS=Object.freeze({
+  SCENE3D:['scene'], XYZ_POINT3D:['name','pos'], XYZ_MOVE3D:['name','pos'],
+  MIDPOINT2D:['name','a','b'], MIDPOINT3D:['name','a','b'], MIDPOINT_EDGE3:['name','edge'],
+  FOOT2D:['name','p','a','b'], INTERSECT2D:['name','a','b','c','d'],
+  RATIOPOINT2D:['name','a','b','m','n'], RATIOPOINT3D:['name','a','b','m','n'], RATIOPOINT_EDGE3:['name','edge','m','n'],
+  POINT2D_COORD:['name','x','y'], POINTON2D:['name','a','b'], POINTON3D:['name','a','b'], POINTON_EDGE3:['name','edge'],
+  SEGMENT2D:['a','b'], LINE2D:['a','b'], SEGMENT3D_POINTS:['a','b'], LINE3D_POINTS:['a','b'],
+  COLLINEAR2D:['a','b','c'], COLLINEAR3D:['a','b','c'], NONCOLLINEAR2D:['a','b','c'], NONCOLLINEAR3D:['a','b','c'],
+  PARALLEL2D:['p','a','b'], PERP2D:['p','a','b'], PARALLELPAIR2D:['a','b','c','d'], PERPPAIR2D:['a','b','c','d'],
+  CHECKCOLLINEAR2D:['a','b','c'], CHECKCOLLINEAR3D:['a','b','c'], CHECKPARALLEL2D:['a','b','c','d'], CHECKPARALLEL3D:['a','b','c','d'], CHECKPERP2D:['a','b','c','d'], CHECKPERP3D:['a','b','c','d'],
+  POINTINPLANE3D:['name','plane'], LINEPLANEINTERSECT3D:['name','line','plane'],
+  PLANE3D:['points'], PARALLEL_PLANE3D:['point','plane'], PERP_LINE_PLANE3D:['point','plane'], PROJECT3D:['point','plane'],
+  SECTION_PARALLEL3D:['point','plane'], PARALLEL3D_VI:['point','a','b'],
+  LOCK2D:['ref','locked'], STYLE:['ref'], EQUAL_LENGTH:['a','b','c','d'],
+  SECTION3D:[], BACKGROUND3D:['color'], RESIZE_SQUARE_PYRAMID3D:[], RESIZE_PARALLELOGRAM3D:[],
+  XYZ21_PARAM_LINE:['name','expr']
+ });
+ function aiValuePresent(value){return Array.isArray(value)?value.length>0:(value!==undefined&&value!==null&&String(value).trim()!=='')}
+ function aiPlanPreflight(plan){
+  const problems=[],plannedRefs=new Set();
+  const rememberPlannedRef=(op,args)=>{
+   const name=String(args?.name||'').trim();if(!name)return;
+   const point2=['POINT2D_COORD','MIDPOINT2D','FOOT2D','INTERSECT2D','RATIOPOINT2D','POINTON2D'].includes(op);
+   const point3=['XYZ_POINT3D','XYZ_MOVE3D','MIDPOINT3D','MIDPOINT_EDGE3','RATIOPOINT3D','RATIOPOINT_EDGE3','POINTON3D','POINTON_EDGE3','POINTINPLANE3D','PROJECT3D'].includes(op);
+   if(point2)plannedRefs.add(`2d:point:${name.toUpperCase()}`);
+   if(point3)plannedRefs.add(`3d:point:${name.toUpperCase()}`);
+   if(['PLANE3D','PARALLEL_PLANE3D'].includes(op))plannedRefs.add(`3d:plane:${name}`);
+   if(['LINEPLANEINTERSECT3D','SECTION_PARALLEL3D'].includes(op))plannedRefs.add(`3d:point:${name.toUpperCase()}`);
+  };
+  if(!Array.isArray(plan))return {ok:false,problems:[{index:0,message:'Kế hoạch phải là một danh sách bước.'}]};
+  plan.forEach((step,index)=>{
+   const n=index+1,op=String(step?.op||'').trim(),args=step?.args;
+   if(!op){problems.push({index:n,message:'Thiếu loại thao tác.'});return}
+   if(!args||typeof args!=='object'||Array.isArray(args)){problems.push({index:n,message:`${op}: tham số không hợp lệ.`});return}
+   if(op==='UNSUPPORTED'){problems.push({index:n,message:String(step.desc||args.text||'Câu lệnh chưa được hỗ trợ.')});return}
+   for(const field of AI_PLAN_REQUIRED_FIELDS[op]||[]){if(!aiValuePresent(args[field])){problems.push({index:n,message:`${op}: thiếu tham số “${field}”.`});break}}
+   if(op==='SECTION3D'&&!aiValuePresent(args.plane)&&!aiValuePresent(args.planeRef))problems.push({index:n,message:'SECTION3D: cần mặt phẳng cắt hoặc tham chiếu mặt phẳng gần nhất.'});
+   if(op==='XYZ_POINT3D'&&(!Array.isArray(args.pos)||args.pos.length!==3||!args.pos.every(Number.isFinite)))problems.push({index:n,message:'XYZ_POINT3D: tọa độ phải có đủ x, y, z hữu hạn.'});
+   if(op==='STYLE'&&aiValuePresent(args.ref)&&!/^\$LAST(?:_PLANE|_SECTION)?$/.test(String(args.ref))&&!aiRefExists(String(args.ref))&&!plannedRefs.has(String(args.ref)))problems.push({index:n,message:`STYLE: không tìm thấy đối tượng ${args.ref}.`});
+   rememberPlannedRef(op,args);
+  });
+  return {ok:problems.length===0,problems};
+ }
+ // Normalize only conversational wrappers. Mathematical "Cho ..." remains
+ // intact because it is often the beginning of the given data of a problem.
+ function aiNormalizeChatPrompt(raw){
+  let text=String(raw||'').replace(/[\u00a0\u200b]/g,' ').replace(/\r\n?/g,'\n').replace(/[ \t\f\v]+/g,' ').trim();
+  text=text.replace(/^(?:hãy|hay|vui\s+lòng|vui\s+long|làm\s+ơn|lam\s+on)\s+/i,'');
+  text=text.replace(/^(?:đầu\s+tiên|dau\s+tien|trước\s+hết|truoc\s+het|bước\s+đầu\s+tiên|buoc\s+dau\s+tien)\s*[:,;\-]?\s*/i,'');
+  text=text.replace(/^(?:giúp\s+(?:tôi|mình)|giup\s+(?:toi|minh)|cho\s+(?:tôi|mình)|cho\s+(?:toi|minh))\s+(?=(?:vẽ|ve|dựng|dung|tạo|tao|lấy|lay|gọi|goi|nối|noi|kẻ|ke|hạ|ha|tô|to|đặt|dat)(?=\s|$))/i,'');
+  return text;
+ }
+ function aiSplitClauses(raw){
+  const input=aiNormalizeChatPrompt(raw)
+   .replace(/\s+(?:rồi|sau đó|sau do|đồng thời|dong thoi|tiếp theo|tiep theo|kế tiếp|ke tiep)\s+/gi,'; ')
+   // A comma or a conjunction before a new imperative is a step boundary;
+   // conjunctions inside a geometric statement ("AB và AD") stay untouched.
+   .replace(/,\s+(?=(?:lấy|lay|gọi|goi|nối|noi|kẻ|ke|dựng|dung|vẽ|ve|tạo|tao|đặt|dat|hạ|ha|tô|to|phủ|phu|kiểm\s+tra|kiem\s+tra)\s+[^,.;]+)/gi,'; ')
+   .replace(/\s+và\s+(?=(?:lấy|lay|gọi|goi|nối|noi|kẻ|ke|dựng|dung|vẽ|ve|tạo|tao|đặt|dat|hạ|ha|tô|to|phủ|phu)\s+)/gi,'; ');
  const out=[];let part='',depth=0;
  for(let i=0;i<input.length;i++){
    if(input[i]==='(')depth++;else if(input[i]===')')depth=Math.max(0,depth-1);
@@ -5210,18 +5274,28 @@ const MathSceneAI={
     if(!plan.length)return false;
     const unsupported=plan.find(st=>st.op==='UNSUPPORTED');
     if(unsupported){this.renderPlan(plan);say(`Không thực hiện hình vì ${unsupported.desc}. Hãy viết lại câu này hoặc tách thành các lệnh rõ ràng.`);return true}
+     const preflight=aiPlanPreflight(plan);
+     if(!preflight.ok){
+       const first=preflight.problems[0];
+       plan.forEach((st,i)=>{if(!st.status)st.status=i+1===first.index?'Cần làm rõ':'Chưa chạy'});
+       this.renderPlan(plan,false);
+       say(`Chưa thực hiện kế hoạch: bước ${first.index} ${first.message} Hãy bổ sung đúng dữ kiện rồi gửi lại.`);
+       return true;
+     }
     const tx=MathSceneState.begin('Kế hoạch AI');
     try{
     this.context.turn++;const done=[];let suppress=false;
-    for(const st of plan){
+     for(const [stepIndex,st] of plan.entries()){
+       st.status='Đang thực hiện';this.renderPlan(plan,false);
       const r=this.executeStep(st);
       if(!r.ok){
-        const stepNumber=done.length+1;tx.rollback();
+         const stepNumber=stepIndex+1;tx.rollback();
         for(const q of done)q.status='Hoàn tác';st.status='Lỗi';
         this.renderPlan(plan,false);
-        say(`Kế hoạch không hoàn thành ở bước ${stepNumber}: ${r.error}. Đã khôi phục toàn bộ hình và dữ kiện trước lệnh.`);
+         say(`Kế hoạch không hoàn thành ở bước ${stepNumber}/${plan.length} “${st.desc||st.op}”: ${r.error}. Đã khôi phục toàn bộ hình và dữ kiện trước lệnh.`);
         return true;
       }
+       this.renderPlan(plan,false);
       if(r.noAnnounce)suppress=true;done.push(st);
     }
     const rr=aiRunReasoner();tx.commit();this.renderPlan(plan);
@@ -5233,7 +5307,7 @@ const MathSceneAI={
       return true;
     }
   },
-  planNatural(raw){const s=String(raw||'').trim();const namedPyramidEarly=aiNamedPyramidPlan3(s);if(namedPyramidEarly)return namedPyramidEarly;const rawClauses=aiSplitClauses(s),clauses=[];
+  planNatural(raw){const s=aiNormalizeChatPrompt(raw);const namedPyramidEarly=aiNamedPyramidPlan3(s);if(namedPyramidEarly)return namedPyramidEarly;const rawClauses=aiSplitClauses(s),clauses=[];
     // Join mathematical givens spread over sentences before invoking the planner.
     // Only short, declarative SA/AB constraints can be absorbed; actual commands remain separate.
     for(const c of rawClauses){
@@ -5388,8 +5462,9 @@ const MathSceneAI={
   tryProblem(raw){const p=aiParseProblem(raw);if(!p)return false;aiAnalyzeProblem(raw,{executeGivens:true,announce:true});return true},
   tryContext(raw){const s=String(raw||''),f=aiFoldVN(s);let ref=null;if(/mat phang/.test(f))ref=aiFindRecentByKind('plane');else if(/thiet dien/.test(f))ref=aiFindRecentByKind('section');else if(/duong/.test(f))ref=aiFindRecentByKind('line');else if(/diem/.test(f))ref=aiFindRecentByKind('point');else if(/\bno\b|vua tao|doi tuong do/.test(f))ref=this.context.lastCreated.at(-1);if(!ref)return false;const color=aiColorFromText(s);if(/^(an|ẩn)\b/.test(f)){return this.executePlan([aiStep('STYLE',{ref,hidden:true},`STYLE ${ref} HIDDEN true`,'Ẩn đối tượng theo ngữ cảnh')])}if(/^(hien|hiện)\b/.test(f)){return this.executePlan([aiStep('STYLE',{ref,hidden:false},`STYLE ${ref} HIDDEN false`,'Hiện đối tượng theo ngữ cảnh')])}if(color&&/(to|mau)/.test(f)){return this.executePlan([aiStep('STYLE',{ref,color},`STYLE ${ref} COLOR ${color}`,'Đổi màu theo ngữ cảnh')])}const lab=s.match(/(?:đổi\s+(?:tên|nhãn)|doi\s+(?:ten|nhan)).*?(?:thành|thanh)\s+([^\s,.;]+)/i);if(lab){return this.executePlan([aiStep('STYLE',{ref,label:lab[1]},`STYLE ${ref} LABEL ${lab[1]}`,'Đổi nhãn theo ngữ cảnh')])}return false},
   parseDSL(raw){let body=String(raw||'').replace(/^\s*dsl\s*:\s*/i,'');const lines=body.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean),plan=[];for(const line of lines){const a=line.match(/"[^"]*"|'[^']*'|\([^\)]*\)|[^\s]+/g)||[],cmd=(a.shift()||'').toUpperCase();if(cmd==='POINT3D'){const pp=[+a[1],+a[2],+a[3]];plan.push(aiStep('XYZ_POINT3D',{name:a[0],pos:pp},line,line))}else if(cmd==='COORD3D')plan.push(aiStep('XYZ_QUERY3D',{name:a[0],solidHint:a[1]||null},line,line));else if(cmd==='AUDIT3D')plan.push(aiStep('AUDIT_GEOMETRY3D',{},line,line));else if(cmd==='SECTION_PARALLEL3D')plan.push(aiStep('SECTION_PARALLEL3D',{point:a[0],plane:a[1],name:a[2]||null},line,line));else if((cmd==='RESIZE_PYRAMID3D'||cmd==='RESIZE_PYRAMID3'))plan.push(aiStep('RESIZE_SQUARE_PYRAMID3D',{side:a[0]==='_'?null:Number(a[0]),height:a[1]==='_'?null:Number(a[1]),solidHint:a[2]||null},line,line));else if(cmd==='BACKGROUND3D')plan.push(aiStep('BACKGROUND3D',{color:a[0]},line,line));else if(cmd==='SCENE3D')plan.push(aiStep('SCENE3D',{scene:(a[0]||'cube').toLowerCase()},line,line));else if(cmd==='PYRAMID3')plan.push(aiStep('PYRAMID_SQUARE_SA_PERP',{side:a[0]&&!isNaN(Number(a[0]))?Number(a[0]):2,height:a[1]&&!isNaN(Number(a[1]))?Number(a[1]):2.2},line,line));else if(cmd==='MIDPOINT3D')plan.push(aiStep('MIDPOINT3D',{name:a[0],a:a[1],b:a[2],solidHint:a[3]||null},line,line));else if(cmd==='MIDPOINTEDGE3')plan.push(aiStep('MIDPOINT_EDGE3',{name:a[0],edge:a[1],solidHint:a.slice(2).join(' ')||null},line,line));else if(cmd==='ASKEDGE3')plan.push(aiStep('ASK_EDGE3',{name:a[0]||'M',solidHint:a.slice(1).join(' ')||'khối 3D'},line,line));else if(cmd==='PLANE3D')plan.push(aiStep('PLANE3D',{name:a[0]==='_'?undefined:a[0],points:a.slice(1,4)},line,line));else if(cmd==='PARALLEL_PLANE3D')plan.push(aiStep('PARALLEL_PLANE3D',{name:a[0]==='_'?undefined:a[0],point:a[1],plane:a[2]},line,line));else if(cmd==='SECTION3D')plan.push(aiStep('SECTION3D',a[0]?.startsWith('$')?{planeRef:a[0]}:{plane:a[0]},line,line));else if(cmd==='POINT2D')plan.push(aiStep('POINT2D_COORD',{name:a[0],x:Number(a[1]),y:Number(a[2])},line,line));else if(cmd==='TRIANGLE2D')plan.push(aiStep('TRIANGLE2D',{},line,line));else if(cmd==='SQUARE2D')plan.push(aiStep('SQUARE2D',{},line,line));else if(cmd==='RECTANGLE2D')plan.push(aiStep('RECTANGLE2D',{},line,line));else if(cmd==='PARALLELOGRAM2D')plan.push(aiStep('PARALLELOGRAM2D',{},line,line));else if(cmd==='RHOMBUS2D')plan.push(aiStep('RHOMBUS2D',{},line,line));else if(cmd==='MIDPOINT2D')plan.push(aiStep('MIDPOINT2D',{name:a[0],a:a[1],b:a[2]},line,line));else if(cmd==='PARALLEL2D')plan.push(aiStep('PARALLEL2D',{p:a[0],a:a[1],b:a[2]},line,line));else if(cmd==='PERP2D')plan.push(aiStep('PERP2D',{p:a[0],a:a[1],b:a[2]},line,line));else if(cmd==='SEGMENT2D')plan.push(aiStep('SEGMENT2D',{a:a[0],b:a[1]},line,line));else if(cmd==='LINE2D')plan.push(aiStep('LINE2D',{a:a[0],b:a[1]},line,line));else if(cmd==='PERP_LINE_PLANE3D')plan.push(aiStep('PERP_LINE_PLANE3D',{name:a[0]==='_'?undefined:a[0],point:a[1],plane:a[2]},line,line));else if(cmd==='PROJECT3D')plan.push(aiStep('PROJECT3D',{name:a[0]==='_'?undefined:a[0],point:a[1],plane:a[2]},line,line));else if(cmd==='FOOT2D')plan.push(aiStep('FOOT2D',{name:a[0],p:a[1],a:a[2],b:a[3]},line,line));else if(cmd==='INTERSECT2D')plan.push(aiStep('INTERSECT2D',{name:a[0],a:a[1],b:a[2],c:a[3],d:a[4]},line,line));else if(cmd==='RATIOPOINT2D')plan.push(aiStep('RATIOPOINT2D',{name:a[0],a:a[1],b:a[2],m:+a[3],n:+a[4]},line,line));else if(cmd==='RATIOPOINT3D')plan.push(aiStep('RATIOPOINT3D',{name:a[0],a:a[1],b:a[2],m:+a[3],n:+a[4],solidHint:a.slice(5).join(' ')||null},line,line));else if(cmd==='RATIOEDGE3')plan.push(aiStep('RATIOPOINT_EDGE3',{name:a[0],edge:a[1],m:+a[2],n:+a[3],solidHint:a.slice(4).join(' ')||null},line,line));else if(cmd==='POINTONEDGE3')plan.push(aiStep('POINTON_EDGE3',{name:a[0],edge:a[1],solidHint:a.slice(2).join(' ')||null},line,line));else if(cmd==='SEGMENT3D')plan.push(aiStep('SEGMENT3D_POINTS',{name:a[0]==='_'?null:a[0],a:a[1],b:a[2]},line,line));else if(cmd==='LINE3D')plan.push(aiStep('LINE3D_POINTS',{name:a[0]==='_'?null:a[0],a:a[1],b:a[2]},line,line));else if(cmd==='POINTON2D')plan.push(aiStep('POINTON2D',{name:a[0],a:a[1],b:a[2],segment:(a[3]||'SEGMENT').toUpperCase()!=='LINE'},line,line));else if(cmd==='COLLINEAR2D')plan.push(aiStep('COLLINEAR2D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='CHECKCOLLINEAR2D')plan.push(aiStep('CHECKCOLLINEAR2D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='CHECKCOLLINEAR3D')plan.push(aiStep('CHECKCOLLINEAR3D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='NONCOLLINEAR2D')plan.push(aiStep('NONCOLLINEAR2D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='NONCOLLINEAR3D')plan.push(aiStep('NONCOLLINEAR3D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='PARALLELPAIR2D')plan.push(aiStep('PARALLELPAIR2D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='PERPPAIR2D')plan.push(aiStep('PERPPAIR2D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='CHECKPARALLEL2D')plan.push(aiStep('CHECKPARALLEL2D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='CHECKPERP2D')plan.push(aiStep('CHECKPERP2D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='POINTON3D')plan.push(aiStep('POINTON3D',{name:a[0],a:a[1],b:a[2],segment:(a[3]||'SEGMENT').toUpperCase()!=='LINE',solidHint:a.slice(4).join(' ')||null},line,line));else if(cmd==='COLLINEAR3D')plan.push(aiStep('COLLINEAR3D',{a:a[0],b:a[1],c:a[2]},line,line));else if(cmd==='POINTINPLANE3D')plan.push(aiStep('POINTINPLANE3D',{name:a[0],plane:a[1]},line,line));else if(cmd==='LINEPLANEINTERSECT3D')plan.push(aiStep('LINEPLANEINTERSECT3D',{name:a[0],line:a[1],plane:a[2]},line,line));else if(cmd==='CHECKLINEINPLANE3D')plan.push(aiStep('CHECKLINEINPLANE3D',{line:a[0],plane:a[1]},line,line));else if(cmd==='CHECKCOPLANAR3D')plan.push(aiStep('CHECKCOPLANAR3D',{points:a.slice(0,4)},line,line));else if(cmd==='CHECKPARALLEL3D')plan.push(aiStep('CHECKPARALLEL3D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='CHECKPERP3D')plan.push(aiStep('CHECKPERP3D',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='EQUAL_LENGTH')plan.push(aiStep('EQUAL_LENGTH',{a:a[0],b:a[1],c:a[2],d:a[3]},line,line));else if(cmd==='INFER')plan.push(aiStep('INFER',{},line,line));else if(cmd==='ASK'&&(a[0]||'').toUpperCase()==='MIDPOINT')plan.push(aiStep('ASK_MIDPOINT',{m:a[1],a:a[2],b:a[3]},line,line));else if(cmd==='ASK'&&(a[0]||'').toUpperCase()==='PARALLEL')plan.push(aiStep('ASK_PARALLEL',{a:a[1],b:a[2],c:a[3],d:a[4]},line,line));else if(cmd==='ASK'&&(a[0]||'').toUpperCase()==='PERP')plan.push(aiStep('ASK_PERP',{a:a[1],b:a[2],c:a[3],d:a[4]},line,line));else if(cmd==='ASK'&&(a[0]||'').toUpperCase()==='COLLINEAR')plan.push(aiStep('ASK_COLLINEAR',{a:a[1],b:a[2],c:a[3]},line,line));else if(cmd==='PROVE'){const goal=aiParseGoalSpecs(a.join(' '));if(!goal.length)return {ok:false,error:'PROVE chưa nhận ra mục tiêu.'};for(const g of goal)plan.push(aiStep('PROVE_GOAL',{goal:g},line,`Chứng minh ${g.label}`))}else if(cmd==='SEARCHPROOF'){const goal=aiParseGoalSpecs(a.join(' '));if(!goal.length)return {ok:false,error:'SEARCHPROOF chưa nhận ra mục tiêu.'};for(const g of goal)plan.push(aiStep('SEARCH_PROOF',{goal:g},line,`Tìm chứng minh ${g.label}`))}else if(cmd==='STYLE'){const ref=a.shift(),prop=(a.shift()||'').toUpperCase(),val=a.join(' ');if(prop==='COLOR')plan.push(aiStep('STYLE',{ref,color:val},line,line));else if(prop==='HIDDEN')plan.push(aiStep('STYLE',{ref,hidden:/^(true|1|yes|on)$/i.test(val)},line,line));else if(prop==='LABEL')plan.push(aiStep('STYLE',{ref,label:val.replace(/^['"]|['"]$/g,'')},line,line));else return {ok:false,error:'STYLE hỗ trợ COLOR, HIDDEN hoặc LABEL.'}}else return {ok:false,error:`DSL chưa biết lệnh: ${cmd}`}}return {ok:true,plan}},
-  tryHandle(raw){const t=String(raw||'').trim();if(!t)return false;const namedPyramidEarly=aiNamedPyramidPlan3(t);if(namedPyramidEarly)return this.executePlan(namedPyramidEarly,{announce:true});if(/^(?:xem\s+kế\s+hoạch|xem\s+ke\s+hoach|preview)\s*:/i.test(t)){
- const body=t.replace(/^[^:]+:\s*/,''),p=/^dsl\s*:/i.test(body)?this.parseDSL(body):{ok:true,plan:this.planNatural(body)};
+  tryHandle(raw){const t=aiNormalizeChatPrompt(raw);if(!t)return false;const namedPyramidEarly=aiNamedPyramidPlan3(t);if(namedPyramidEarly)return this.executePlan(namedPyramidEarly,{announce:true});const previewRequest=/^(?:xem\s+kế\s+hoạch|xem\s+ke\s+hoach|preview|phân\s+tích\s+lệnh|phan\s+tich\s+lenh|kiểm\s+tra\s+lệnh|kiem\s+tra\s+lenh|lập\s+kế\s+hoạch|lap\s+ke\s+hoach)\b/i.test(t);
+  if(previewRequest){
+  const body=t.replace(/^(?:xem\s+kế\s+hoạch|xem\s+ke\s+hoach|preview|phân\s+tích\s+lệnh|phan\s+tich\s+lenh|kiểm\s+tra\s+lệnh|kiem\s+tra\s+lenh|lập\s+kế\s+hoạch|lap\s+ke\s+hoach)\s*:?\s*/i,'').trim(),p=/^dsl\s*:/i.test(body)?this.parseDSL(body):{ok:true,plan:this.planNatural(body)};
  if(!p.ok){say(p.error);return true}if(!p.plan.length){say('Chưa nhận dạng được kế hoạch. Hãy mô tả rõ đối tượng và quan hệ.');return true}
  return this.previewPlan(p.plan);
  }
@@ -5555,7 +5630,7 @@ const MathSceneLanguage31={
     if(m){const map={'tam giac':'TRIANGLE2D','hinh vuong':'SQUARE2D','hinh chu nhat':'RECTANGLE2D','hinh binh hanh':'PARALLELOGRAM2D','hinh thoi':'RHOMBUS2D'};return step(map[m[1]],{},`Dựng ${m[1]} ${m[2].toUpperCase()} (2D)`)}
     return null;
   },
-  inspect(input){const text=String(input||'').trim();if(!text)return {handled:false};if(/^(?:dsl\s*:|ggb\s*:|geogebra\s*:|preview\s*:|xem\s+ke\s+hoach\s*:)/i.test(this.fold(text)))return {handled:false};
+  inspect(input){const text=String(input||'').trim();if(!text)return {handled:false};if(/^(?:dsl\s*:|ggb\s*:|geogebra\s*:|preview\s*:|xem\s+ke\s+hoach\b|phan\s+tich\s+lenh\b|kiem\s+tra\s+lenh\b|lap\s+ke\s+hoach\b)/i.test(this.fold(text)))return {handled:false};
     // Commands whose semantics are already specialized stay in their established parsers.
     if(/^(?:xoa|an|hien|doi\s+mau|to\s+mau|khoa|mo\s+khoa|xac\s+nhan|huy\s+ke\s+hoach)\b/.test(this.fold(text)))return {handled:false};
     const clauses=aiSplitClauses(text),plan=[],desc=[];let dimension=null,recognized=0;
@@ -6329,17 +6404,17 @@ const MathSceneSemantic37={
 const MathSceneProblem38={
   pending:null, panel:null,
   split(raw){
-    return String(raw||'').replace(/^(?:lập kế hoạch|lap ke hoach|vẽ theo đề|ve theo de|dựng theo đề|dung theo de)\s*:\s*/i,'')
-      .split(/\s*[;\n]+\s*|\.\s+(?=[A-Za-zÀ-ỹ])/g)
+    return aiSplitClauses(String(raw||'').replace(/^(?:lập kế hoạch|lap ke hoach|vẽ theo đề|ve theo de|dựng theo đề|dung theo de)\s*:\s*/i,''))
       .map(v=>v.trim().replace(/[.!?]+$/g,'').trim()).filter(Boolean);
   },
   plan(raw){
     const pieces=this.split(raw);
-    const explicit=/^(?:lập kế hoạch|lap ke hoach|vẽ theo đề|ve theo de|dựng theo đề|dung theo de)\s*:/i.test(raw);
+    const explicit=/^(?:lập kế hoạch|lap ke hoach|vẽ theo đề|ve theo de|dựng theo đề|dung theo de)\s*:/i.test(aiNormalizeChatPrompt(raw));
     if(!explicit&&pieces.length<2)return null;
-    // Never hijack generic multi-command 2D/3D chat. Only pyramid-problem
-    // paragraphs are intercepted automatically; all others opt in via prefix.
-    if(!explicit&&!/\b(?:hinh\s+)?chop\b/.test(ms37Norm(pieces[0]||'')))return null;
+    // Never hijack generic multi-command 2D/3D chat. This specialized preview
+    // owns only pyramid problem paragraphs; generic plans continue to the
+    // shared AI planner, including when the user asks to "lập kế hoạch".
+    if(!/\b(?:hinh\s+)?chop\b/.test(ms37Norm(raw)))return null;
     if(pieces.length>16)return {error:'Tối đa 16 câu/lệnh trong một đề. Hãy chia đề thành hai phần.'};
     let first=null,i=0,points=new Set(),steps=[];
     const canon=n=>String(n||'').toUpperCase().replace(/[′’]/g,"'");
@@ -6448,9 +6523,9 @@ function interpret(raw){if(MathSceneProblem38.route(raw))return;const namedPyram
 // established preview pipeline below.
 const interpretLegacyPipeline61=interpret;
 interpret=function(raw){
-  const named=aiNamedPyramidPlan3(raw),fold=aiFoldVN(raw),compound=/[;\n]/.test(String(raw||''))||/\.\s+(?=[A-Za-zÀ-ỹ])/.test(String(raw||''))||/\b(?:rồi|sau\s+đó|sau\s+do|đồng\s+thời|dong\s+thoi)\b/.test(fold);
+  const normalized=aiNormalizeChatPrompt(raw),named=aiNamedPyramidPlan3(normalized),fold=aiFoldVN(normalized),compound=aiSplitClauses(normalized).length>1||/[;\n]/.test(normalized)||/\.\s+(?=[A-Za-zÀ-ỹ])/.test(normalized)||/\b(?:rồi|sau\s+đó|sau\s+do|đồng\s+thời|dong\s+thoi)\b/.test(fold);
   if(named&&!compound){MathSceneAI.executePlan(named,{announce:true});return true}
-  return interpretLegacyPipeline61(raw);
+  return interpretLegacyPipeline61(normalized);
 };
 function interpretLegacy(raw){let t=raw.trim(),s=t.toLowerCase();if(!t)return;if(s==='xóa chat'||s==='xoa chat'||s==='clear chat'||s==='dọn chat'||s==='don chat'){clearChat();return;}if(tryCoreCommandFromChat(t))return;
  if(s.startsWith('ggb:')||s.startsWith('geogebra:')){setMode('geogebra');let cmd=t.slice(t.indexOf(':')+1).trim();$('#ggbCmd').value=cmd;runGgb(cmd);return}
@@ -6533,7 +6608,64 @@ const conditionalExample=$('#aiConditionalExampleBtn');if(conditionalExample)con
 const normalExample=document.createElement('button');normalExample.type='button';normalExample.textContent='↗ Đáy pháp tuyến tùy ý';normalExample.title='Dựng mặt phẳng đáy theo vectơ pháp tuyến';const normalHost=$('#aiHeightFootExampleBtn')?.parentElement;if(normalHost){normalHost.appendChild(normalExample);normalExample.onclick=()=>{prompt.value='Cho hình chóp S.ABCD có đáy ABCD là hình thoi cạnh 4, góc BAD=65 độ, pháp tuyến đáy n=(1;2;3). H là giao điểm AC và BD, SH vuông góc (ABCD), SH=5.';prompt.focus()}};
 const footExample=$('#aiHeightFootExampleBtn');if(footExample)footExample.onclick=()=>{prompt.value='Cho hình chóp S.ABCD có đáy ABCD là hình bình hành, AB=4, AD=3, góc BAD=60 độ. H là giao điểm AC và BD, SH vuông góc (ABCD), SH=5. Lấy M là trung điểm cạnh AB. Dựng thiết diện qua M song song với (SBC).';prompt.focus()};const auditGeometryBtn=$('#aiAuditGeometryBtn');if(auditGeometryBtn)auditGeometryBtn.onclick=()=>aiAuditGeometry3(true);
 const aiExampleBtn=$('#aiExampleBtn'),aiLanguageBtn=$('#aiLanguageBtn'),aiRelationBtn=$('#aiRelationBtn'),aiInferBtn=$('#aiInferBtn'),aiReasonBtn=$('#aiReasonBtn'),aiProblemBtn=$('#aiProblemBtn'),aiProofBtn=$('#aiProofBtn'),aiSearchBtn=$('#aiSearchBtn'),aiTheoremBtn=$('#aiTheoremBtn'),aiStrategyBtn=$('#aiStrategyBtn'),aiClearContextBtn=$('#aiClearContextBtn');if(aiExampleBtn)aiExampleBtn.onclick=()=>{prompt.value='Vẽ hình hộp chữ nhật. Lấy M là trung điểm của cạnh AB.';prompt.focus()};if(aiLanguageBtn)aiLanguageBtn.onclick=()=>{prompt.value='Vẽ hình vuông ABCD. Gọi I là giao điểm AC và BD.';prompt.focus()};if(aiRelationBtn)aiRelationBtn.onclick=()=>{prompt.value='Vẽ hình vuông ABCD. Lấy M thuộc AB. A, M, B thẳng hàng. AB song song CD.';prompt.focus()};if(aiInferBtn)aiInferBtn.onclick=()=>{const q=aiRunReasoner();say(`Geometry Reasoner: ${q.graph.nodeCount} thực thể, ${q.graph.edgeCount} quan hệ; suy ra ${q.derived} hệ quả${q.contradictions?`, phát hiện ${q.contradictions} cảnh báo`:''}.`)};if(aiReasonBtn)aiReasonBtn.onclick=()=>{prompt.value='Vẽ tam giác ABC. Lấy M thuộc AB. AM = MB. M có phải là trung điểm AB không?';prompt.focus()};if(aiProblemBtn)aiProblemBtn.onclick=()=>{prompt.value='Cho hình vuông ABCD. Chứng minh AB song song CD.';prompt.focus()};if(aiProofBtn)aiProofBtn.onclick=()=>aiEvaluateCurrentProblem(true);if(aiSearchBtn)aiSearchBtn.onclick=()=>aiSearchCurrentGoal(true);if(aiTheoremBtn)aiTheoremBtn.onclick=()=>aiShowRelevantTheorems(true);if(aiStrategyBtn)aiStrategyBtn.onclick=()=>aiShowProofStrategy(true);if(aiClearContextBtn)aiClearContextBtn.onclick=()=>{MathSceneAI.context={lastCreated:[],lastByKind:{},lastPlan:[],turn:0};aiProblemReset();MathSceneAI.renderStatus();MathSceneAI.renderTheorems();MathSceneAI.renderProofSearch();MathSceneAI.renderPlan([]);notify('Đã xóa ngữ cảnh AI và đề bài đang phân tích; hình vẽ, Constraint Graph và Construction Protocol được giữ nguyên.')};MathSceneAI.renderStatus();MathSceneAI.renderRelations();aiRunReasoner();MathSceneAI.renderProblem();MathSceneAI.renderTheorems();MathSceneAI.renderProofSearch();MathSceneAI.renderPlan([]);
- form.onsubmit=e=>{e.preventDefault();let t=prompt.value.trim();if(!t)return;msg(t,'user');prompt.value='';try{interpret(t)}catch(error){reportChatError(t,error)}};$$('[data-p]').forEach(b=>b.onclick=()=>{prompt.value=b.dataset.p;form.requestSubmit()});
+ const chatAiMode31a=$('#chatAiMode31a'),chatAiStatus31a=$('#chatAiStatus31a'),chatAiSettings31a=$('#chatAiSettings31a'),chatSend31a=form.querySelector('.send');
+ let chatBusy31a=false,chatTicket31a=0,chatStatusKind31a='info';
+ const chatPreviewRequest31a=/^(?:xem\s+kế\s+hoạch|xem\s+ke\s+hoach|preview|phân\s+tích\s+lệnh|phan\s+tich\s+lenh|kiểm\s+tra\s+lệnh|kiem\s+tra\s+lenh|lập\s+kế\s+hoạch|lap\s+ke\s+hoach)\b/i;
+ const chatPlannerStatus31a=()=>window.MathSceneLLMService?.status?.()||{configured:false,strategy:'fallback'};
+ const renderChatPlannerStatus31a=(kind='info')=>{
+   if(!chatAiStatus31a)return;
+   const mode=chatAiMode31a?.value||'fallback',provider=chatPlannerStatus31a();
+   let text='';
+   if(mode==='local')text='Offline · parser hình học + Constraint Graph';
+   else if(provider.configured)text=`${mode==='remote'?'Remote bắt buộc':'Tự động'} · planner đã cấu hình${provider.model?` · ${provider.model}`:''}`;
+   else if(mode==='remote')text='Remote · chưa cấu hình endpoint';
+   else text='Tự động · offline fallback (bấm ⚙ để nối planner AI)';
+   chatAiStatus31a.textContent=text;chatStatusKind31a=kind;chatAiStatus31a.dataset.kind=kind;
+ };
+ const setChatBusy31a=busy=>{chatBusy31a=!!busy;prompt.disabled=chatBusy31a;if(chatSend31a)chatSend31a.disabled=chatBusy31a;if(chatAiMode31a)chatAiMode31a.disabled=chatBusy31a;if(chatBusy31a){chatAiStatus31a.textContent='Đang phân tích ý định, đối tượng và thứ tự phụ thuộc…';chatAiStatus31a.dataset.kind='busy'}else renderChatPlannerStatus31a(chatStatusKind31a)};
+ const chatClonePlan31a=plan=>{try{return JSON.parse(JSON.stringify(plan||[]))}catch{return []}};
+ async function interpretChatPrompt31a(raw){
+   const normalized=aiNormalizeChatPrompt(raw);if(!normalized)return false;
+   const mode=chatAiMode31a?.value||'fallback';
+   // Preview/confirmation remains local and explicit; it must never be sent
+   // to a remote planner as an instruction to mutate the scene.
+   if(chatPreviewRequest31a.test(normalized)||mode==='local'){try{return interpret(normalized)}catch(error){reportChatError(normalized,error);return false}}
+   const llm=window.MathSceneLLMService,provider=chatPlannerStatus31a();
+   if(!llm||(mode!=='remote'&&!provider.configured)){try{return interpret(normalized)}catch(error){reportChatError(normalized,error);return false}}
+   const ticket=++chatTicket31a;setChatBusy31a(true);
+   try{
+     const result=await llm.plan(normalized,{strategy:mode==='remote'?'remote':'fallback',includeContext:true});
+     if(ticket!==chatTicket31a)return false;
+     // A failed remote call in automatic mode intentionally returns to the
+     // complete native router, including specialized 3D/problem handlers.
+     if(result.source==='local-fallback'){
+       try{return interpret(normalized)}catch(error){reportChatError(normalized,error);return false}
+     }
+     if(!result.ok||!Array.isArray(result.plan)||!result.plan.length){
+       const reason=(result.validation?.problems||result.inspection?.problems||[result.error||'AI chưa tạo được kế hoạch an toàn.']).join(' ');
+       say(`AI chưa thể thực hiện lệnh: ${reason} Hãy bổ sung tên đối tượng, tọa độ hoặc quan hệ còn thiếu.`);
+       renderChatPlannerStatus31a('error');return true;
+     }
+     const preflight=window.MathSceneAIService?.preflight?.(result.plan);
+     if(preflight&&!preflight.ok){
+       const first=preflight.problems[0];
+       say(`AI đã hiểu ý nhưng cần làm rõ bước ${first?.index||'?'}: ${first?.message||'thiếu dữ kiện'}. Hãy bổ sung thông tin rồi gửi lại.`);
+       renderChatPlannerStatus31a('error');return true;
+     }
+     MathSceneAI.context.lastPlan=chatClonePlan31a(result.plan);
+     MathSceneAI.executePlan(chatClonePlan31a(result.plan),{announce:true});
+     renderChatPlannerStatus31a('remote');return true;
+   }catch(error){
+     if(mode==='fallback'){
+       try{return interpret(normalized)}catch(nativeError){reportChatError(normalized,nativeError);return false}
+     }
+     say(`Không gọi được AI remote: ${String(error?.message||error)}. Hãy chuyển sang “Tự động” để dùng parser offline.`);renderChatPlannerStatus31a('error');return true;
+   }finally{if(ticket===chatTicket31a)setChatBusy31a(false)}
+ }
+ if(chatAiMode31a)chatAiMode31a.onchange=()=>renderChatPlannerStatus31a();
+ if(chatAiSettings31a)chatAiSettings31a.onclick=()=>{if(window.MathSceneCommandPalette?.open)window.MathSceneCommandPalette.open();else say('Command Palette chưa sẵn sàng; hãy thử lại sau.')};
+ renderChatPlannerStatus31a();
+ form.onsubmit=e=>{e.preventDefault();if(chatBusy31a)return;let t=prompt.value.trim();if(!t)return;msg(t,'user');prompt.value='';void interpretChatPrompt31a(t)};$$('[data-p]').forEach(b=>b.onclick=()=>{prompt.value=b.dataset.p;form.requestSubmit()});
 const makeSquare2Btn=$('#makeSquare2Btn'),sampleGraph2Btn=$('#sampleGraph2Btn');
 if(makeSquare2Btn)makeSquare2Btn.onclick=()=>{setMode('2d');executeCoreCommand('square2d');say('Đã tạo hình vuông ABCD và hai đường chéo.');};
 if(sampleGraph2Btn)sampleGraph2Btn.onclick=()=>{setMode('2d');executeCoreCommand('graphSample2d');say('Đã mở đồ thị mẫu.');};
@@ -9741,6 +9873,10 @@ void main() {
         if(step.args!==undefined&&(step.args===null||typeof step.args!=='object'||Array.isArray(step.args))) problems.push(`Step ${index+1} has invalid args`);
       }
     });
+    // The schema check is deliberately followed by the geometry-aware
+    // preflight. This makes remote plans fail before policy/execution when a
+    // required object, coordinate or reference is missing.
+    if(!problems.length&&typeof aiPlanPreflight==='function')problems.push(...aiPlanPreflight(plan).problems.map(item=>`Step ${item.index}: ${item.message}`));
     return {ok:problems.length===0,problems,steps:plan.length};
   };
 
@@ -9766,8 +9902,11 @@ void main() {
     try{return {ok:true,validation,result:bridge.executePlan(clone(plan),opts)}}catch(error){return {ok:false,validation,result:null,error:String(error?.message||error)}}
   };
   const context=()=>clone(bridge.context());
+  const normalizePrompt=text=>aiNormalizeChatPrompt(String(text||''));
+  const splitClauses=text=>aiSplitClauses(String(text||''));
+  const preflight=plan=>aiPlanPreflight(clone(plan));
 
-  window.MathSceneAIService=Object.freeze({version:runtime.ai.version,planNatural,parseDSL,preview,validatePlan,execute,context});
+  window.MathSceneAIService=Object.freeze({version:runtime.ai.version,planNatural,parseDSL,preview,validatePlan,preflight,normalizePrompt,splitClauses,execute,context});
 })();
 
 </script>
@@ -10601,7 +10740,11 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     const controller=typeof AbortController==='function'?new AbortController():null;
     const timer=controller?setTimeout(()=>controller.abort(),clamp(options.timeoutMs,1000,60000,config.timeoutMs)):null;
     const headers={'Content-Type':'application/json'};if(config.authToken)headers.Authorization='Bearer '+config.authToken;
-    const payload={format:'MathSceneAIPlanRequest',schemaVersion:contract.schemaVersion,text:String(text||''),model:config.model||undefined,context:options.includeContext===true?ai.context():undefined};
+    const normalizedText=String(text||''),clauses=typeof ai.splitClauses==='function'?ai.splitClauses(normalizedText):[normalizedText];
+    const payload={format:'MathSceneAIPlanRequest',schemaVersion:contract.schemaVersion,text:normalizedText,model:config.model||undefined,
+      instructions:'Phân tích toàn bộ yêu cầu thành kế hoạch MathSceneAI. Không bỏ qua bước; không tự đoán dữ kiện còn thiếu; dùng $LAST/$LAST_PLANE/$LAST_SECTION cho đối tượng vừa tạo khi phù hợp.',
+      requirements:{mustCoverAllClauses:true,clauseCount:clauses.length,clauses},
+      context:options.includeContext===true?ai.context():undefined};
     try{
       const response=await fetch(config.endpoint,{method:'POST',headers,body:JSON.stringify(payload),signal:controller?.signal});
       const body=await parseBody(response);if(!response.ok)throw Error(`LLM endpoint trả HTTP ${response.status}`);
@@ -10817,6 +10960,9 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
       parseDSL:ai.parseDSL,
       preview:ai.preview,
       validatePlan:ai.validatePlan,
+      preflight:ai.preflight,
+      normalizePrompt:ai.normalizePrompt,
+      splitClauses:ai.splitClauses,
       execute:ai.execute,
       context:ai.context,
       planContract:Object.freeze({
