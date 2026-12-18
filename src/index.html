@@ -311,6 +311,7 @@
           <button data-scene3d="cube" title="Hình lập phương">▣ Lập phương</button>
           <button data-scene3d="cuboid" title="Hình hộp chữ nhật">▭ Hộp CN</button>
           <button data-scene3d="pyramid" title="Hình chóp đáy vuông mặc định">△ Chóp</button>
+          <button data-scene3d="frustum" title="Hình chóp cụt đáy vuông mặc định">▱ Chóp cụt</button>
           <button data-scene3d="prism" title="Lăng trụ tam giác mặc định">▱ Lăng trụ</button>
           <button data-scene3d="cylinder" title="Hình trụ">◉ Trụ</button>
           <button data-scene3d="cone" title="Hình nón">△ Nón</button>
@@ -1621,6 +1622,22 @@ function baseCoords3(spec,z=-.65){const t=spec.type,n=spec.n||4;let xy=[];
 function polygonName3(n){const names={3:'tam giác',4:'tứ giác',5:'ngũ giác',6:'lục giác',7:'thất giác',8:'bát giác',9:'cửu giác',10:'thập giác',11:'11 giác',12:'12 giác'};return names[n]||(`${n} giác`)}
 function baseTypeLabel3(spec){const map={triangle:'tam giác',square:'hình vuông',rectangle:'hình chữ nhật',parallelogram:'hình bình hành',rhombus:'hình thoi',trapezoid:'hình thang',righttrapezoidA:'hình thang vuông tại A'};if(map[spec.type]){if(spec.type==='triangle'&&spec.regular)return 'tam giác đều';return map[spec.type]}const p=polygonName3(spec.n);return spec.regular?p+' đều':p}
 function pyramidMeshByBase(spec=baseSpec3('square',4,true),apex='S'){const top=String(apex||'S').trim().toUpperCase()||'S',names=polygonVertexNames3(spec.n,spec.vertexNames),coords=baseCoords3(spec,-.65),v={},e=[],f=[names.slice()];v[top]=[0,0,1.45];names.forEach((n,i)=>v[n]=coords[i]);for(let i=0;i<names.length;i++){const a=names[i],b=names[(i+1)%names.length];e.push([a,b],[top,a]);f.push([top,a,b])}const label=baseTypeLabel3(spec);return mesh(`Hình chóp ${top}.${names.join('')} đáy ${label}`,v,e,f,{labels:true,solidType:'pyramid',model:'named-pyramid',baseSpec:spec,baseVertices:names,apex:top,verticalHeight:2.1,altitudeFoot:null,altitudeObject:false});}
+function polygonAreaXY3(points=[]){let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1]}return Math.abs(area)/2}
+function frustumMeshByBase(spec=baseSpec3('square',4,true),options={}){
+  const names=polygonVertexNames3(spec.n,spec.vertexNames),top=names.map(n=>`${n}′`),height=Math.max(.2,Number(options.height)||1.8),bottomScale=Math.max(.12,Number(options.bottomScale)||1.15),topScale=Math.max(.06,Math.min(bottomScale-.01,Number(options.topScale)||.55));
+  const base=baseCoords3(spec,-height/2),center=base.reduce((sum,p)=>[sum[0]+p[0],sum[1]+p[1]],[0,0]).map(v=>v/base.length),v={},e=[],f=[names.slice().reverse(),top.slice()];
+  names.forEach((n,i)=>{const p=base[i];v[n]=[center[0]+(p[0]-center[0])*bottomScale,center[1]+(p[1]-center[1])*bottomScale,-height/2]});
+  names.forEach((n,i)=>{const p=base[i],j=top[i];v[j]=[center[0]+(p[0]-center[0])*topScale,center[1]+(p[1]-center[1])*topScale,height/2]});
+  for(let i=0;i<names.length;i++){const a=names[i],b=names[(i+1)%names.length],A=top[i],B=top[(i+1)%names.length];e.push([a,b],[A,B],[a,A]);f.push([a,b,B,A])}
+  const baseArea0=polygonAreaXY3(base),baseArea=baseArea0*bottomScale*bottomScale,topArea=baseArea0*topScale*topScale,volume=height*(baseArea+topArea+Math.sqrt(baseArea*topArea))/3,label=baseTypeLabel3(spec);
+  return mesh(`Hình chóp cụt ${label} ${names.join('')}.${top.join('')}`,v,e,f,{labels:true,solidType:'frustum',model:'frustum',baseSpec:spec,baseVertices:names,topVertices:top,verticalHeight:height,bottomScale,topScale,baseArea,topArea,volume});
+}
+function frustumMesh(){return frustumMeshByBase(baseSpec3('square',4,true),{bottomScale:1.15,topScale:.55,height:1.8})}
+function aiBuildFrustum3(a={}){
+  const input=a.baseSpec||{},spec=baseSpec3(String(input.type||'square'),Math.max(3,Math.min(12,Number(input.n)||4)),!!input.regular),g=frustumMeshByBase(spec,{bottomScale:a.bottomScale,topScale:a.topScale,height:a.height});
+  const rec=setCustomScene3('frustum',g);draw3();
+  return {ok:true,ref:`3d:solid:${rec.id}`,label:rec.name,note:`Đã dựng hình chóp cụt ${baseTypeLabel3(spec)}; đáy lớn song song đáy nhỏ, chiều cao ${Number(g.meta.verticalHeight.toFixed(3))}, thể tích ≈ ${Number(g.meta.volume.toFixed(3))}.`};
+}
 function prismMeshByBase(spec=baseSpec3('triangle',3,false)){const names=polygonVertexNames3(spec.n),top=names.map(n=>n+'′'),botCoords=baseCoords3(spec,-.8),topCoords=baseCoords3(spec,.8),v={},e=[],f=[names.slice().reverse(),top.slice()];names.forEach((n,i)=>{v[n]=botCoords[i];v[top[i]]=topCoords[i]});for(let i=0;i<names.length;i++){const a=names[i],b=names[(i+1)%names.length],A=top[i],B=top[(i+1)%names.length];e.push([a,b],[A,B],[a,A]);f.push([a,b,B,A])}const label=baseTypeLabel3(spec);return mesh(`Lăng trụ ${label} ${names.join('')}.${top.join('')}`,v,e,f,{labels:true,solidType:'prism',baseSpec:spec,baseVertices:names,topVertices:top});}
 function pyramidMesh(){return pyramidMeshByBase(baseSpec3('square',4,true));}
 function prismMesh(){return prismMeshByBase(baseSpec3('triangle',3,false));}
@@ -1641,7 +1658,7 @@ function boxUnfoldMesh3(sceneKey,model,progress){
   if(!engine||typeof engine.createMesh!=='function')throw new Error('Hinge unfold engine is unavailable');
   return engine.createMesh(sceneKey,model,progress);
 }
-const sceneFactories={blank:blankMesh3,cube:cubeMesh,cuboid:cuboidMesh,tetra:tetraMesh,regularTetra:regularTetraMesh,octa:octaMesh,pyramid:pyramidMesh,prism:prismMesh,cylinder:cylinderMesh,cone:coneMesh,sphere:sphereMesh,plane:planeMesh,revolution:revolutionMesh};
+const sceneFactories={blank:blankMesh3,cube:cubeMesh,cuboid:cuboidMesh,tetra:tetraMesh,regularTetra:regularTetraMesh,octa:octaMesh,pyramid:pyramidMesh,frustum:frustumMesh,prism:prismMesh,cylinder:cylinderMesh,cone:coneMesh,sphere:sphereMesh,plane:planeMesh,revolution:revolutionMesh};
 let geom=blankMesh3();
 // v2.1 Multi-Solid Scene -----------------------------------------------------
 // `geom` remains the active solid for backward compatibility with the mature
@@ -3983,6 +4000,20 @@ function aiNamedPyramidPlan3(raw){
   return [aiStep('PYRAMID_NAMED3D',{apex:a.apex,names:a.names,spec:a.spec},`PYRAMID_NAMED3D ${a.apex}.${a.names.join('')}`,
     `Dựng hình chóp ${a.apex}.${a.names.join('')}`)];
 }
+function aiFrustumPlan3(raw){
+  const text=String(raw||''),f=aiFoldVN(text);
+  if(!/(?:hinh\s+)?chop\s+cut\b|frustum\b|truncated\s+pyramid\b/.test(f))return null;
+  const spec=parseBaseSpecFromText3(f)||baseSpec3('square',4,true);
+  const numberAfter=(patterns)=>{for(const rx of patterns){const m=f.match(rx);if(m)return Number(m[1].replace(',','.'))}return null};
+  const bottom=numberAfter([/(?:day\s+lon|day\s+duoi|day\s+co\s+canh|canh\s+day\s+lon)\s*(?:la|bang|=|:)?\s*([0-9]+(?:[.,][0-9]+)?)/,/(?:day\s+lon|day\s+duoi).*?\bcanh\s*=?\s*([0-9]+(?:[.,][0-9]+)?)/]);
+  const top=numberAfter([/(?:day\s+nho|day\s+tren|day\s+tren\s+co\s+canh|canh\s+day\s+nho)\s*(?:la|bang|=|:)?\s*([0-9]+(?:[.,][0-9]+)?)/,/(?:day\s+nho|day\s+tren).*?\bcanh\s*=?\s*([0-9]+(?:[.,][0-9]+)?)/]);
+  const height=numberAfter([/(?:chieu\s+cao|cao|\bh\b)\s*(?:la|bang|=|:)?\s*([0-9]+(?:[.,][0-9]+)?)/])||1.8;
+  const ratio=numberAfter([/(?:ti\s+so|ty\s+so|ti\s+le|ty\s+le).*?(?:day\s+tren|day\s+nho|day\s+tren).*?([0-9]+(?:[.,][0-9]+)?)/]);
+  const bottomScale=bottom!=null?Math.max(.12,bottom/2):1.15;
+  const topScale=top!=null?Math.max(.06,top/2):ratio!=null?Math.max(.06,bottomScale*ratio):.55;
+  const args={baseSpec:spec,bottomScale,topScale,height};
+  return [aiStep('FRUSTUM3D',args,`FRUSTUM3D ${baseTypeLabel3(spec)} ${bottomScale} ${topScale} ${height}`,`Dựng hình chóp cụt ${baseTypeLabel3(spec)}${bottom!=null?` · đáy lớn ${bottom}`:''}${top!=null?` · đáy nhỏ ${top}`:''} · cao ${height}`)];
+}
 
 // ---------- Chat interpreter / router ----------
 
@@ -3997,8 +4028,8 @@ const GeometryKnowledge={
 function aiFoldVN(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim()}
 function aiCleanName(s){return String(s||'').trim().replace(/[;,.:]+$/,'')}
 function aiVertexKey3(s){return String(s||'').trim().replace(/[’′`´]/g,"'").replace(/\s+/g,'').toUpperCase()}
-function aiSolidMatchesHint3(rec,hint=''){if(!rec)return false;const h=aiFoldVN(hint);if(!h)return true;if(new RegExp('\\b'+String(rec.id||'').toLowerCase()+'\\b','i').test(String(hint||'')))return true;const sc=aiFoldVN((rec.scene||'')+' '+(rec.name||'')+' '+((rec.geom&&rec.geom.name)||''));if(/khoi hop|hinh hop|hop chu nhat|cuboid/.test(h))return /cuboid|hop chu nhat|hinh hop/.test(sc);if(/lap phuong|cube/.test(h))return /cube|lap phuong/.test(sc);if(/hinh chop|khoi chop|pyramid|chop/.test(h))return /pyramid|hinh chop|chop/.test(sc);if(/lang tru|prism/.test(h))return /prism|lang tru/.test(sc);if(/mat cau|hinh cau|sphere/.test(h))return /sphere|mat cau|hinh cau/.test(sc);if(/hinh tru|cylinder/.test(h))return /cylinder|hinh tru/.test(sc);if(/hinh non|cone/.test(h))return /cone|hinh non/.test(sc);return sc.includes(h)}
-function aiSolidHintFromText3(text=''){const raw=String(text||''),f=aiFoldVN(raw),id=raw.match(/\bK\d+\b/i);if(id)return id[0].toUpperCase();if(/khoi hop|hinh hop|hop chu nhat|cuboid/.test(f))return 'khối hộp';if(/lap phuong|cube/.test(f))return 'lập phương';if(/hinh chop|khoi chop|pyramid|chop/.test(f))return 'hình chóp';if(/lang tru|prism/.test(f))return 'lăng trụ';if(/mat cau|hinh cau|sphere/.test(f))return 'mặt cầu';if(/hinh tru|cylinder/.test(f))return 'hình trụ';if(/hinh non|cone/.test(f))return 'hình nón';return null}
+function aiSolidMatchesHint3(rec,hint=''){if(!rec)return false;const h=aiFoldVN(hint);if(!h)return true;if(new RegExp('\\b'+String(rec.id||'').toLowerCase()+'\\b','i').test(String(hint||'')))return true;const sc=aiFoldVN((rec.scene||'')+' '+(rec.name||'')+' '+((rec.geom&&rec.geom.name)||''));if(/khoi hop|hinh hop|hop chu nhat|cuboid/.test(h))return /cuboid|hop chu nhat|hinh hop/.test(sc);if(/lap phuong|cube/.test(h))return /cube|lap phuong/.test(sc);if(/chop\s+cut|frustum|truncated\s+pyramid/.test(h))return /frustum|chop\s+cut/.test(sc);if(/hinh chop|khoi chop|pyramid|chop/.test(h))return /pyramid|hinh chop|chop/.test(sc);if(/lang tru|prism/.test(h))return /prism|lang tru/.test(sc);if(/mat cau|hinh cau|sphere/.test(h))return /sphere|mat cau|hinh cau/.test(sc);if(/hinh tru|cylinder/.test(h))return /cylinder|hinh tru/.test(sc);if(/hinh non|cone/.test(h))return /cone|hinh non/.test(sc);return sc.includes(h)}
+function aiSolidHintFromText3(text=''){const raw=String(text||''),f=aiFoldVN(raw),id=raw.match(/\bK\d+\b/i);if(id)return id[0].toUpperCase();if(/khoi hop|hinh hop|hop chu nhat|cuboid/.test(f))return 'khối hộp';if(/chop\s+cut|frustum|truncated\s+pyramid/.test(f))return 'hình chóp cụt';if(/lap phuong|cube/.test(f))return 'lập phương';if(/hinh chop|khoi chop|pyramid|chop/.test(f))return 'hình chóp';if(/lang tru|prism/.test(f))return 'lăng trụ';if(/mat cau|hinh cau|sphere/.test(f))return 'mặt cầu';if(/hinh tru|cylinder/.test(f))return 'hình trụ';if(/hinh non|cone/.test(f))return 'hình nón';return null}
 function aiSolidFromHint3(hint=''){const all=(solids3||[]).filter(s=>s&&s.visible!==false);if(!all.length)return null;const idm=String(hint||'').match(/\b(K\d+)\b/i);if(idm){const q=solidById3(idm[1].toUpperCase());if(q)return q}const matched=hint?all.filter(s=>aiSolidMatchesHint3(s,hint)):all;if(activeSolidId3){const a=matched.find(s=>s.id===activeSolidId3);if(a)return a}return matched.length?matched[matched.length-1]:null}
 function aiPointSource(tok,solidHint=null){if(tok&&typeof tok==='object')return tok;let raw=aiCleanName(tok),explicitSolid=null;const q=raw.match(/^\s*(K\d+)\s*[.:]\s*(.+)$/i);if(q){explicitSolid=q[1].toUpperCase();raw=q[2]}const p=!explicitSolid?auxPoints3.find(x=>aiVertexKey3(x.name)===aiVertexKey3(raw)):null;if(p)return {kind:'point',name:p.name};const targetKey=aiVertexKey3(raw),hint=explicitSolid||solidHint||'';let candidates=(solids3||[]).filter(s=>s&&s.visible!==false&&s.geom&&s.geom.v).filter(s=>{if(hint&&!aiSolidMatchesHint3(s,hint))return false;return Object.keys(s.geom.v).some(n=>aiVertexKey3(n)===targetKey)});if(!candidates.length&&!hint)candidates=(solids3||[]).filter(s=>s&&s.visible!==false&&s.geom&&s.geom.v&&Object.keys(s.geom.v).some(n=>aiVertexKey3(n)===targetKey));if(activeSolidId3){const a=candidates.find(s=>s.id===activeSolidId3);if(a){const n=Object.keys(a.geom.v).find(x=>aiVertexKey3(x)===targetKey);return {kind:'vertex',name:n,solidId:a.id}}}if(candidates.length===1){const s=candidates[0],n=Object.keys(s.geom.v).find(x=>aiVertexKey3(x)===targetKey);return {kind:'vertex',name:n,solidId:s.id}}return null}
 function aiEdgeTokenKey3(s){return aiVertexKey3(String(s||'').replace(/[\s_.\-–—]/g,''))}
@@ -4807,7 +4838,7 @@ function aiStep(op,args={},dsl='',desc=''){return {op,args,dsl:dsl||op,desc:desc
   PLANE3D:['points'], PARALLEL_PLANE3D:['point','plane'], PERP_LINE_PLANE3D:['point','plane'], PROJECT3D:['point','plane'],
   SECTION_PARALLEL3D:['point','plane'], PARALLEL3D_VI:['point','a','b'],
   LOCK2D:['ref','locked'], STYLE:['ref'], EQUAL_LENGTH:['a','b','c','d'],
-  SECTION3D:[], BACKGROUND3D:['color'], RESIZE_SQUARE_PYRAMID3D:[], RESIZE_PARALLELOGRAM3D:[],
+  SECTION3D:[], FRUSTUM3D:[], BACKGROUND3D:['color'], RESIZE_SQUARE_PYRAMID3D:[], RESIZE_PARALLELOGRAM3D:[],
   XYZ21_PARAM_LINE:['name','expr']
  });
  function aiValuePresent(value){return Array.isArray(value)?value.length>0:(value!==undefined&&value!==null&&String(value).trim()!=='')}
@@ -5208,6 +5239,7 @@ const MathSceneAI={
     case 'PYRAMID_SQUARE_SA_PERP':setMode('3d');r=aiBuildSquarePyramidSAPerp(a.side??2,a.height??2.2);break;
     case 'PYRAMID_PARALLELOGRAM3D':setMode('3d');r=aiBuildParallelogramPyramid3(a);break;
     case 'PYRAMID_NAMED3D':setMode('3d');r=aiBuildNamedPyramid3(a);break;
+    case 'FRUSTUM3D':setMode('3d');r=aiBuildFrustum3(a);break;
     case 'RESIZE_PARALLELOGRAM3D':setMode('3d');r=aiResizeParallelogramPyramid3(a);break;
     case 'SET_ALTITUDE_FOOT3D':setMode('3d');r=aiChangeAltitudeFoot3(a);break;
     case 'RESIZE_SQUARE_PYRAMID3D':setMode('3d');r=aiResizeSquarePyramid3(a.side,a.height,a.solidHint||null);break;
@@ -5339,6 +5371,7 @@ const MathSceneAI={
     const xyz21=xyz21AnalyticPlan(s);if(xyz21)return xyz21;
     const xyz20=xyz20AnalyticPlan(s);if(xyz20)return xyz20;
     const xyz=xyz3PlanNatural(s);if(xyz)return xyz;
+    const frustum=aiFrustumPlan3(s);if(frustum)return frustum;
     const f=aiFoldVN(s),plan=[];
     const pointPos=f.match(/^(?:ve|tao|dat|dung|them)(?: mot)? diem\s+([a-z][a-z0-9]{0,9})\s+(?:tai|co toa do|toa do|o)\s*\(?\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*[,;]\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*\)?\s*$/);
     if(pointPos){const name=pointPos[1].toUpperCase(),x=Number(pointPos[2]),y=Number(pointPos[3]);return [aiStep('POINT2D_COORD',{name,x,y},`POINT2D ${name} ${x} ${y}`,`Tạo điểm ${name}(${x}; ${y})`)]}
@@ -5347,7 +5380,7 @@ const MathSceneAI={
       const color=aiBackgroundColorFromText3(s);
       return color?[aiStep('BACKGROUND3D',{color},`BACKGROUND3D ${color}`,'Đổi nền không gian 3D')]:[aiStep('UNSUPPORTED',{text:s},s,'Chưa nhận ra màu nền 3D; hãy ghi tên màu hoặc #RRGGBB')];
     }
-    const is3Task=/hinh chop|mat phang|thiet dien|3d|hinh cau|hinh tru|lang tru/.test(f)||mode==='3d';
+    const is3Task=/hinh chop|mat phang|thiet dien|3d|hinh cau|hinh tru|lang tru|frustum/.test(f)||mode==='3d';
     // Reasoner questions are handled before construction patterns so MathScene does not modify the figure merely to answer a question.
     let qm=f.match(/\b([a-z])\s+co\s+phai\s+(?:la\s+)?trung\s+diem(?:\s+cua)?\s+([a-z])([a-z])\b/);if(!qm){const z=f.match(/(?:co\s+the\s+ket\s+luan|suy\s+ra)\s+([a-z])\s+(?:la\s+)?trung\s+diem(?:\s+cua)?\s+([a-z])([a-z])\b/);if(z)qm=z}if(qm)return [aiStep('ASK_MIDPOINT',{m:qm[1].toUpperCase(),a:qm[2].toUpperCase(),b:qm[3].toUpperCase()},`ASK MIDPOINT ${qm[1].toUpperCase()} ${qm[2].toUpperCase()} ${qm[3].toUpperCase()}`,'Hỏi quan hệ trung điểm')];
      const createAltitude=/^(?:dung|tao|ve|them|hien\s+thi)\b/.test(f)&&/\b(?:duong\s+cao|chan\s+duong\s+cao)\b/.test(f)&&(/\bsh\b/.test(f)||/\b(?:hinh\s+)?chop\b/.test(f));
@@ -6541,6 +6574,7 @@ function interpretLegacy(raw){let t=raw.trim(),s=t.toLowerCase();if(!t)return;if
  if(s.includes('mặt phẳng')||s.includes('mat phang')){setScene('plane');say('Đã dựng một mặt phẳng minh họa α. Để dựng mặt phẳng theo các đối tượng/ràng buộc cụ thể, có thể dùng GeoGebra Bridge.');return}
  if(s.includes('bát diện')||s.includes('bat dien')){executeCoreCommand('scene3d',{scene:'octa'});say('Đã dựng bát diện đều ABCD.ST. Có thể kéo bất kỳ đỉnh nào; ứng dụng sẽ giữ các cạnh bằng nhau và các mặt tam giác đều.');return}
  if(s.includes('tứ diện')||s.includes('tu dien')){const deu=s.includes('đều')||s.includes('deu');executeCoreCommand('scene3d',{scene:deu?'regularTetra':'tetra'});say(deu?'Đã dựng tứ diện đều ABCD. Có thể kéo bất kỳ đỉnh nào; ứng dụng sẽ tự giữ sáu cạnh bằng nhau và cập nhật toàn bộ ràng buộc phụ thuộc.':'Đã dựng tứ diện ABCD. Có thể kéo trực tiếp các đỉnh.');return}
+ if(/hình\s+chóp\s+cụt|hinh\s+chop\s+cut|frustum/.test(s)){const p=aiFrustumPlan3(s);if(p){MathSceneAI.executePlan(p,{announce:true});return}}
  if(s.includes('hình chóp')||s.includes('hinh chop')||s.includes('chóp')||s.includes('chop')){const spec=parseBaseSpecFromText3(s)||baseSpec3('square',4,true);const regularPyramid=(s.includes('chóp tam giác đều')||s.includes('chop tam giac deu')||s.includes('chóp đều')||s.includes('chop deu')||(spec.regular&&spec.n>=3));const g=regularPyramid?makeRegularPyramidMesh3(spec.type==='triangle'?baseSpec3('polygon',3,true):spec,1.8):pyramidMeshByBase(spec);const altitudeRequested=aiAltitudeExplicitlyRequested3(s);const perp=altitudeRequested?parsePerpendicularFaceToBase3(s):null;if(perp&&g.meta?.baseVertices?.length===4){g.meta.altitudeFoot={mode:'edge',edge:perp.edge,t:perp.t};g.meta.verticalHeight=g.meta.verticalHeight||1.8;aiSyncAltitude3(g);g.name+=' · '+perp.face+' ⟂ ('+perp.base+')';g.meta.perpFace=perp.face;g.meta.perpBase=perp.base;}else if(!altitudeRequested){delete g.meta.altitudeFoot;delete g.meta.altitudeObject;delete g.meta.altitudeAuxManaged;try{delete g.v.H}catch{}}setCustomScene3('pyramid-custom',g);let info=regularPyramid?'Đây là chóp đều: đáy là đa giác đều và đỉnh nằm trên tâm đáy. ':'';if(perp)info+=`Đã minh họa ${perp.face} vuông góc với (${perp.base}) bằng cách đặt chân đường cao trên cạnh ${perp.edge}. `;say('Đã dựng '+g.name+'. '+info+(spec.regular?'Kéo một đỉnh đáy sẽ biến đổi toàn bộ đáy nhưng vẫn giữ đa giác đều.':(['parallelogram','rectangle','square','rhombus','trapezoid','righttrapezoidA'].includes(spec.type)?'Kéo đỉnh đáy vẫn giữ đúng tính chất '+baseTypeLabel3(spec)+'.':'Các đỉnh đáy có thể kéo độc lập.')));return}
  if(s.includes('lập phương')||s.includes('lap phuong')){executeCoreCommand('scene3d',{scene:'cube'});say('Đã dựng hình lập phương với cạnh khuất tự đổi nét đứt theo góc nhìn.');return}
  if(s.includes('thể tích')||s.includes('the tich')){setMode('3d');let v=geom.meta.volume;if(v!=null)say('Thể tích mô hình hiện tại (theo kích thước mặc định) ≈ '+v.toFixed(4)+'.');else say('Mô hình hiện tại chưa có công thức thể tích native. GeoGebra Bridge hỗ trợ lệnh Volume(...).');return}
@@ -10151,7 +10185,7 @@ void main() {
     if (/^CHECK/.test(op) || /^ASK_/.test(op)) {
       return { op, risk: "read", mutatesScene: false, known: true, reason: "Ki\u1EC3m tra ho\u1EB7c truy v\u1EA5n" };
     }
-    if (/^(TRIANGLE|SQUARE|RECTANGLE|PARALLELOGRAM|RHOMBUS|POINT|MIDPOINT|FOOT|INTERSECT|RATIO|SEGMENT|LINE|PARALLEL|PERP|COLLINEAR|NONCOLLINEAR|LOCK|STYLE|BACKGROUND|SCENE|PYRAMID|SECTION|PROJECT|SET_|RESIZE_|XYZ_)/.test(op)) {
+    if (/^(TRIANGLE|SQUARE|RECTANGLE|PARALLELOGRAM|RHOMBUS|POINT|MIDPOINT|FOOT|INTERSECT|RATIO|SEGMENT|LINE|PARALLEL|PERP|COLLINEAR|NONCOLLINEAR|LOCK|STYLE|BACKGROUND|SCENE|PYRAMID|FRUSTUM|SECTION|PROJECT|SET_|RESIZE_|XYZ_)/.test(op)) {
       return { op, risk: "write", mutatesScene: true, known: true, reason: "C\xF3 th\u1EC3 t\u1EA1o ho\u1EB7c thay \u0111\u1ED5i scene" };
     }
     return { op, risk: "deny", mutatesScene: true, known: false, reason: "Operation ch\u01B0a \u0111\u01B0\u1EE3c policy c\u1EA5p quy\u1EC1n" };
@@ -10582,12 +10616,15 @@ self.onmessage=function(event){const message=event.data||{};try{self.postMessage
     if(op==='INFER')return {op,risk:'context',mutatesScene:false,known:true,reason:'Cập nhật Constraint Graph/tri thức suy luận'};
     if(op==='UNSUPPORTED')return {op,risk:'deny',mutatesScene:false,known:false,reason:'Planner chưa hiểu lệnh'};
     if(/^CHECK/.test(op)||/^ASK_/.test(op))return {op,risk:'read',mutatesScene:false,known:true,reason:'Kiểm tra hoặc truy vấn'};
-    if(/^(TRIANGLE|SQUARE|RECTANGLE|PARALLELOGRAM|RHOMBUS|POINT|MIDPOINT|FOOT|INTERSECT|RATIO|SEGMENT|LINE|PARALLEL|PERP|COLLINEAR|NONCOLLINEAR|LOCK|STYLE|BACKGROUND|SCENE|PYRAMID|SECTION|PROJECT|SET_|RESIZE_|XYZ_)/.test(op))return {op,risk:'write',mutatesScene:true,known:true,reason:'Có thể tạo hoặc thay đổi scene'};
+    if(/^(TRIANGLE|SQUARE|RECTANGLE|PARALLELOGRAM|RHOMBUS|POINT|MIDPOINT|FOOT|INTERSECT|RATIO|SEGMENT|LINE|PARALLEL|PERP|COLLINEAR|NONCOLLINEAR|LOCK|STYLE|BACKGROUND|SCENE|PYRAMID|FRUSTUM|SECTION|PROJECT|SET_|RESIZE_|XYZ_)/.test(op))return {op,risk:'write',mutatesScene:true,known:true,reason:'Có thể tạo hoặc thay đổi scene'};
     return {op,risk:'deny',mutatesScene:true,known:false,reason:'Operation chưa được policy cấp quyền'};
   };
   const inspectPlan=plan=>{
-    const validation=ai.validatePlan(plan),typedPolicy=window.MathSceneTypedModules?.policy;
-    if(typedPolicy?.inspectPlan)return typedPolicy.inspectPlan(plan,validation);
+    const validation=ai.validatePlan(plan),typedPolicy=window.MathSceneTypedModules?.policy,hasFrustum=Array.isArray(plan)&&plan.some(step=>step?.op==='FRUSTUM3D');
+    // The typed worker bundle is intentionally conservative and predates the
+    // native frustum operation. Keep the main policy authoritative for this
+    // newly added operation until the generated worker schema is regenerated.
+    if(typedPolicy?.inspectPlan&&!hasFrustum)return typedPolicy.inspectPlan(plan,validation);
     const steps=Array.isArray(plan)?plan.map((step,index)=>({index:index+1,...classify(step),description:step.desc||step.dsl||step.op})):[];
     const unknown=steps.filter(step=>!step.known),writes=steps.filter(step=>step.mutatesScene),reads=steps.filter(step=>!step.mutatesScene);
     const problems=[...validation.problems,...unknown.map(step=>`Bước ${step.index}: ${step.reason} (${step.op||'?'})`)];
