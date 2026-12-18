@@ -65,13 +65,16 @@ const frustumPlan = new Function(
   `${html.slice(frustumPlanStart, frustumPlanEnd)}; return aiFrustumPlan3;`,
 )(
   (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim(),
-  () => null,
+  (value) => /hinh\s+vuong/.test(value) ? { type: "square", n: 4, regular: true } : null,
   (type, n, regular) => ({ type, n, regular }),
   (spec) => spec.type,
   (op, args, dsl, desc) => ({ op, args, dsl, desc }),
 );
 const defaultFrustum = frustumPlan("Vẽ hình chóp cụt");
 assert.equal(defaultFrustum?.[0]?.op, "FRUSTUM3D");
+const squareFrustum = frustumPlan("Vẽ hình chóp cụt đều có đáy là hình vuông");
+assert.equal(squareFrustum?.[0]?.args?.baseSpec?.type, "square");
+assert.equal(squareFrustum?.[0]?.args?.baseSpec?.regular, true);
 const sizedFrustum = frustumPlan("Vẽ hình chóp cụt đáy lớn cạnh 4, đáy nhỏ cạnh 2, chiều cao 3");
 assert.equal(sizedFrustum?.[0]?.args?.bottomScale, 2);
 assert.equal(sizedFrustum?.[0]?.args?.topScale, 1);
@@ -100,9 +103,52 @@ assert.equal(frustumGeometry.f.length, 6);
 assert.ok(frustumGeometry.meta.volume > 0);
 console.log("Frustum regression checks OK: prompt, dimensions and mesh topology");
 
+const scenePlanStart = html.indexOf("function aiScenePlan3");
+const scenePlanEnd = html.indexOf("function aiBuildScene3", scenePlanStart);
+assert.ok(scenePlanStart >= 0 && scenePlanEnd > scenePlanStart, "Unified 3D scene planner is missing");
+const scenePlan = new Function(
+  "aiFoldVN",
+  "parseBaseSpecFromText3",
+  "baseSpec3",
+  "baseTypeLabel3",
+  "aiStep",
+  `${html.slice(scenePlanStart, scenePlanEnd)}; return aiScenePlan3;`,
+)(
+  (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim(),
+  () => null,
+  (type, n, regular) => ({ type, n, regular }),
+  (spec) => spec.type,
+  (op, args, dsl, desc) => ({ op, args, dsl, desc }),
+);
+const scenePromptMatrix = [
+  ["Vẽ hình lập phương", "cube"],
+  ["Dựng hình hộp chữ nhật", "cuboid"],
+  ["Vẽ tứ diện", "tetra"],
+  ["Vẽ tứ diện đều", "regularTetra"],
+  ["Vẽ bát diện đều", "octa"],
+  ["Vẽ lăng trụ tam giác", "prism"],
+  ["Vẽ hình chóp", "pyramid"],
+  ["Vẽ hình trụ", "cylinder"],
+  ["Vẽ hình nón", "cone"],
+  ["Vẽ mặt cầu", "sphere"],
+  ["Vẽ khối cầu", "sphere"],
+  ["Vẽ mặt phẳng", "plane"],
+  ["Vẽ mặt tròn xoay", "revolution"],
+];
+for (const [prompt, scene] of scenePromptMatrix) assert.equal(scenePlan(prompt)?.[0]?.args?.scene, scene, prompt);
+assert.equal(scenePlan("Vẽ hình chóp, dựng đường cao"), null);
+console.log(`Unified 3D scene planner checks OK: ${scenePromptMatrix.length} native prompt families`);
+
+const interpretSource = html.slice(html.indexOf("function interpret(raw)"), html.indexOf("// v2.1.104", html.indexOf("function interpret(raw)")));
+assert.ok(interpretSource.indexOf("frustumEarly") < interpretSource.indexOf("MathSceneSemantic37.route"), "Frustum must win over the semantic pyramid route");
+assert.match(html, /function dragFrustumSolid3\(id,d\)/);
+assert.match(html, /meta\.solidType==='frustum'/);
+console.log("Frustum routing/drag constraint checks OK: square base preserved and semantic hijack blocked");
+
 // The chat must stay connected to the planner boundary and expose a visible
 // mode switch, otherwise future UI refactors can silently bypass the AI path.
 assert.match(html, /id="chatAiMode31a"/);
 assert.match(html, /async function interpretChatPrompt31a/);
+assert.match(html, /canonicalNativeShapePlan31a/);
 assert.match(html, /mustCoverAllClauses:true/);
 console.log("Chat AI orchestration checks OK: mode, planner bridge and coverage contract present");

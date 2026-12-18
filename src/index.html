@@ -3346,6 +3346,26 @@ function dragRightTrapezoidANames3(names,id,d){
   if(i===2){c[0]=Math.max(dd[0]+.25,c[0]+d[0]);const ny=Math.max(a[1]+.25,c[1]+d[1]);dd[1]=ny;c[1]=ny;dd[0]=a[0];b[1]=a[1];return}
 }
 function applyBaseConstraintDrag3(names,id,d,spec){if(spec.regular){dragRegularPolygonNames3(names,id,d);return `Đáy ${baseTypeLabel3(spec)} luôn giữ đều`}if(spec.type==='parallelogram'){dragParallelogramNames3(names,id,d);return 'Đáy vẫn là hình bình hành'}if(spec.type==='rectangle'){dragRectangleNames3(names,id,d,false);return 'Đáy vẫn là hình chữ nhật'}if(spec.type==='square'){dragRectangleNames3(names,id,d,true);return 'Đáy vẫn là hình vuông'}if(spec.type==='rhombus'){dragRhombusNames3(names,id,d);return 'Đáy vẫn là hình thoi'}if(spec.type==='trapezoid'){dragTrapezoidNames3(names,id,d);return 'Đáy vẫn là hình thang (một cặp cạnh đối song song)'}if(spec.type==='righttrapezoidA'){dragRightTrapezoidANames3(names,id,d);return 'Đáy vẫn là hình thang vuông tại A'}geom.v[id][0]+=d[0];geom.v[id][1]+=d[1];return `Đáy ${baseTypeLabel3(spec)}: kéo đỉnh tự do`}
+function dragFrustumSolid3(id,d){
+  const meta=geom.meta||{},base=meta.baseVertices||[],top=meta.topVertices||[],idx=base.indexOf(id)>=0?base.indexOf(id):top.indexOf(id);
+  if(idx<0)return false;
+  const onTop=top.includes(id),same=onTop?top:base,other=onTop?base:top,spec=meta.baseSpec||{};
+  for(const n of same)geom.v[n][2]+=d[2];
+  const msg=applyBaseConstraintDrag3(same,id,d,spec);
+  const sameCenter=same.reduce((q,n)=>[q[0]+geom.v[n][0],q[1]+geom.v[n][1]],[0,0]).map(v=>v/same.length);
+  const smallToLarge=Math.max(.04,Math.min(.96,Number(meta.topScale||.55)/Math.max(.08,Number(meta.bottomScale||1.15))));
+  const scale=onTop?1/smallToLarge:smallToLarge;
+  for(let k=0;k<other.length;k++){
+    const p=geom.v[same[k]],q=geom.v[other[k]];
+    q[0]=sameCenter[0]+(p[0]-sameCenter[0])*scale;
+    q[1]=sameCenter[1]+(p[1]-sameCenter[1])*scale;
+  }
+  const avgZ=names=>names.reduce((sum,n)=>sum+geom.v[n][2],0)/Math.max(1,names.length);
+  const bottomArea=polygonAreaXY3(base.map(n=>geom.v[n])),topArea=polygonAreaXY3(top.map(n=>geom.v[n])),height=Math.max(.2,Math.abs(avgZ(top)-avgZ(base)));
+  meta.baseArea=bottomArea;meta.topArea=topArea;meta.verticalHeight=height;meta.volume=height*(bottomArea+topArea+Math.sqrt(Math.max(0,bottomArea*topArea)))/3;
+  dsl.textContent=`Chóp cụt: ${msg}; đáy lớn/nhỏ vẫn đồng tâm, song song và đồng dạng`;
+  return true;
+}
 function applyStructuredVertexDrag3(id,d){if(!geom.v[id])return;
   if(geom.meta?.model==='semantic37-pyramid'){if(ms37Drag(geom,id,d))dsl.textContent='Chóp theo giả thiết · '+ms37Audit(geom).checks.filter(c=>c.ok).length+' ràng buộc đúng';else notify('Không thể kéo: phép thay đổi làm vi phạm ràng buộc.');return;}
   if(geom.meta?.model==='coordinate-pyramid'){
@@ -3391,6 +3411,9 @@ function applyStructuredVertexDrag3(id,d){if(!geom.v[id])return;
         meta.volume=area*meta.verticalHeight/3;
       }else if(meta.model==='regular-pyramid'&&meta.altitudeFoot){aiSyncAltitude3(geom);}
       return}
+  }
+  if(meta.solidType==='frustum'){
+    if(dragFrustumSolid3(id,d))return;
   }
   if(meta.solidType==='prism'){
     const base=meta.baseVertices||[],top=meta.topVertices||[],idx=base.indexOf(id)>=0?base.indexOf(id):top.indexOf(id);if(idx>=0){const onTop=top.includes(id),same=onTop?top:base,other=onTop?base:top;for(const n of same)geom.v[n][2]+=d[2];const msg=applyBaseConstraintDrag3(same,id,d,spec);for(let k=0;k<same.length;k++){geom.v[other[k]][0]=geom.v[same[k]][0];geom.v[other[k]][1]=geom.v[same[k]][1]}dsl.textContent=`Lăng trụ: ${msg}; hai đáy vẫn bằng nhau và song song`;return}
@@ -4013,6 +4036,48 @@ function aiFrustumPlan3(raw){
   const topScale=top!=null?Math.max(.06,top/2):ratio!=null?Math.max(.06,bottomScale*ratio):.55;
   const args={baseSpec:spec,bottomScale,topScale,height};
   return [aiStep('FRUSTUM3D',args,`FRUSTUM3D ${baseTypeLabel3(spec)} ${bottomScale} ${topScale} ${height}`,`Dựng hình chóp cụt ${baseTypeLabel3(spec)}${bottom!=null?` · đáy lớn ${bottom}`:''}${top!=null?` · đáy nhỏ ${top}`:''} · cao ${height}`)];
+}
+function aiScenePlan3(raw){
+  const text=String(raw||''),f=aiFoldVN(text);
+  if(!/(?:lap\s+phuong|khoi\s+lap\s+phuong|cube|hinh\s+hop|hop\s+chu\s+nhat|khoi\s+hop|cuboid|tu\s+dien|khoi\s+tu\s+dien|tetra|bat\s+dien|khoi\s+bat\s+dien|octa|lang\s+tru|khoi\s+lang\s+tru|prism|hinh\s+chop|khoi\s+chop|pyramid|hinh\s+tru|khoi\s+tru|cylinder|hinh\s+non|khoi\s+non|cone|mat\s+cau|hinh\s+cau|khoi\s+cau|qua\s+cau|sphere|mat\s+phang|plane|mat\s+tron\s+xoay|surface\s+of\s+revolution)/.test(f))return null;
+  // Let the analytic/constraint planners keep commands that describe a
+  // construction around the solid, rather than replacing them with a blank
+  // default mesh. The simple-shape route is intentionally deterministic.
+  if(/(?:qua|di\s+qua|toa\s+do|phuong\s+trinh|thiet\s+dien|duong\s+cao|chan\s+duong\s+cao|vuong\s+goc|song\s+song|trung\s+diem|giao\s+diem|giao\s+tuyen|sa\b|sh\b)/.test(f))return null;
+  const emit=(scene,args={},label=scene)=>[aiStep('SCENE3D',{scene,...args},`SCENE3D ${scene}`,`Dựng ${label}`)];
+  if(/(?:lap\s+phuong|khoi\s+lap\s+phuong|cube)/.test(f))return emit('cube',{},'hình lập phương');
+  if(/(?:hinh\s+hop\s+chu\s+nhat|hop\s+chu\s+nhat|hinh\s+hop|khoi\s+hop|cuboid)/.test(f))return emit('cuboid',{},'hình hộp chữ nhật');
+  if(/(?:tu\s+dien\s+deu|khoi\s+tu\s+dien\s+deu|regular\s+tetra)/.test(f))return emit('regularTetra',{},'tứ diện đều');
+  if(/(?:tu\s+dien|khoi\s+tu\s+dien|tetra)/.test(f))return emit('tetra',{},'tứ diện');
+  if(/(?:bat\s+dien|khoi\s+bat\s+dien|octa)/.test(f))return emit('octa',{},'bát diện đều');
+  if(/(?:lang\s+tru|prism)/.test(f)){
+    const spec=parseBaseSpecFromText3(f)||baseSpec3('triangle',3,false);
+    return emit('prism',{baseSpec:spec},`lăng trụ ${baseTypeLabel3(spec)}`);
+  }
+  if(/(?:hinh\s+chop|khoi\s+chop|pyramid)/.test(f)){
+    const regular=/(?:chop\s+deu|regular\s+pyramid)/.test(f),spec=parseBaseSpecFromText3(f)||baseSpec3('square',4,regular);
+    return emit('pyramid',{baseSpec:spec,regular},regular?`hình chóp đều ${baseTypeLabel3(spec)}`:`hình chóp ${baseTypeLabel3(spec)}`);
+  }
+  if(/(?:hinh\s+tru|khoi\s+tru|cylinder)/.test(f))return emit('cylinder',{},'hình trụ');
+  if(/(?:hinh\s+non|khoi\s+non|cone)/.test(f))return emit('cone',{},'hình nón');
+  if(/(?:mat\s+cau|hinh\s+cau|khoi\s+cau|qua\s+cau|sphere)/.test(f))return emit('sphere',{},'mặt cầu');
+  if(/(?:mat\s+phang|plane)/.test(f))return emit('plane',{},'mặt phẳng');
+  if(/(?:mat\s+tron\s+xoay|surface\s+of\s+revolution)/.test(f))return emit('revolution',{},'mặt tròn xoay');
+  return null;
+}
+function aiBuildScene3(a={}){
+  const key=String(a.scene||'').trim().toLowerCase();
+  if(!sceneFactories[key])return {ok:false,error:`Không nhận ra loại khối 3D “${key||'?'}”.`};
+  let g,sceneKey=key;
+  if(key==='prism'||key==='pyramid'){
+    const input=a.baseSpec||{},spec=baseSpec3(String(input.type|| (key==='prism'?'triangle':'square')),Math.max(3,Math.min(12,Number(input.n)|| (key==='prism'?3:4))),!!input.regular);
+    if(key==='prism')g=prismMeshByBase(spec);
+    else if(a.regular)g=makeRegularPyramidMesh3(spec,Number(a.height)||1.8,a.apex||'S');
+    else g=pyramidMeshByBase(spec,a.apex||'S');
+    sceneKey=key+'-prompt';
+  }else g=sceneFactories[key]();
+  const rec=addSolidToScene3(sceneKey,g,true);draw3();
+  return {ok:true,ref:`3d:solid:${rec.id}`,label:rec.name,note:`Đã dựng ${rec.name}.`};
 }
 
 // ---------- Chat interpreter / router ----------
@@ -5245,7 +5310,7 @@ const MathSceneAI={
     case 'RESIZE_SQUARE_PYRAMID3D':setMode('3d');r=aiResizeSquarePyramid3(a.side,a.height,a.solidHint||null);break;
     case 'SECTION_PARALLEL3D':setMode('3d');r=aiSectionParallelThroughPoint3(a.point,a.plane,a.name||null);break;
     case 'AUDIT_GEOMETRY3D':r={ok:true,noAnnounce:true,label:'Kiểm định hình học',audit:aiAuditGeometry3(true)};break;
-    case 'SCENE3D':setMode('3d');{const q=executeCoreCommand('scene3d',{scene:a.scene});r=q.ok?{ok:true,ref:`3d:solid:${activeSolidId3}`,label:geom.name}:{ok:false,error:q.error}}break;
+    case 'SCENE3D':setMode('3d');r=(a.baseSpec||a.regular||a.apex)?aiBuildScene3(a):(()=>{const q=executeCoreCommand('scene3d',{scene:a.scene});return q.ok?{ok:true,ref:`3d:solid:${activeSolidId3}`,label:geom.name}:{ok:false,error:q.error}})();break;
     case 'MIDPOINT3D':setMode('3d');r=aiCreateMidpoint3(a.name,a.a,a.b,a.solidHint||null);break;
     case 'MIDPOINT_EDGE3':setMode('3d');r=aiCreateMidpointEdge3(a.name,a.edge,a.solidHint||null);break;
     case 'ASK_EDGE3':say(`Tôi hiểu thầy muốn lấy trung điểm một cạnh của ${a.solidHint||'khối 3D'}, nhưng cần tên cạnh. Ví dụ: “Lấy M là trung điểm cạnh AB của khối hộp”.`);r={ok:true,label:'Cần tên cạnh',noAnnounce:true};break;
@@ -5372,6 +5437,7 @@ const MathSceneAI={
     const xyz20=xyz20AnalyticPlan(s);if(xyz20)return xyz20;
     const xyz=xyz3PlanNatural(s);if(xyz)return xyz;
     const frustum=aiFrustumPlan3(s);if(frustum)return frustum;
+    const scene3=aiScenePlan3(s);if(scene3)return scene3;
     const f=aiFoldVN(s),plan=[];
     const pointPos=f.match(/^(?:ve|tao|dat|dung|them)(?: mot)? diem\s+([a-z][a-z0-9]{0,9})\s+(?:tai|co toa do|toa do|o)\s*\(?\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*[,;]\s*([-+]?(?:\d+(?:\.\d+)?|\.\d+))\s*\)?\s*$/);
     if(pointPos){const name=pointPos[1].toUpperCase(),x=Number(pointPos[2]),y=Number(pointPos[3]);return [aiStep('POINT2D_COORD',{name,x,y},`POINT2D ${name} ${x} ${y}`,`Tạo điểm ${name}(${x}; ${y})`)]}
@@ -6388,6 +6454,10 @@ function ms37FollowUp(raw){
 }
 const MathSceneSemantic37={
   route(raw){
+    // “Chóp cụt” must go to the dedicated frustum planner. The semantic
+    // pyramid parser also understands “chóp + đáy vuông”, so this guard keeps
+    // it from dropping the truncated top base.
+    if(aiFrustumPlan3(raw))return false;
     const f=ms37Norm(raw);
     if(/[;\n]/.test(raw)&&/(?:\bchop\b|\bmat\b).*?(?:ve|dung|tao)/.test(f)){
       say('Với mẫu chóp có ràng buộc, hãy nhập toàn bộ giả thiết trong một câu ngăn cách bằng dấu phẩy; không dùng nhiều lệnh chóp độc lập trong một lượt để tránh bỏ sót bước.');
@@ -6444,6 +6514,9 @@ const MathSceneProblem38={
     const pieces=this.split(raw);
     const explicit=/^(?:lập kế hoạch|lap ke hoach|vẽ theo đề|ve theo de|dựng theo đề|dung theo de)\s*:/i.test(aiNormalizeChatPrompt(raw));
     if(!explicit&&pieces.length<2)return null;
+    // A frustum contains the word “chóp”, but it is a different solid. Keep
+    // the school-problem pyramid parser from hijacking a frustum paragraph.
+    if(/(?:hinh\s+)?chop\s+cut\b|frustum\b|truncated\s+pyramid\b/.test(ms37Norm(raw)))return null;
     // Never hijack generic multi-command 2D/3D chat. This specialized preview
     // owns only pyramid problem paragraphs; generic plans continue to the
     // shared AI planner, including when the user asks to "lập kế hoạch".
@@ -6549,7 +6622,7 @@ const MathSceneProblem38={
   'Cho hình chóp S.ABC đáy tam giác vuông tại A, SA vuông góc đáy. Lấy M là trung điểm BC. Nối AM. Tô màu miền tam giác SAM màu xanh lá.'
 ]){const btn=document.createElement('button');btn.type='button';btn.textContent='📋 '+sample;btn.title='Xem trước đề nhiều bước';btn.onclick=()=>{prompt.value=sample;prompt.focus()};host.appendChild(btn)}}})();
 
-function interpret(raw){if(MathSceneProblem38.route(raw))return;const namedPyramid=aiNamedPyramidPlan3(raw);if(namedPyramid){MathSceneAI.executePlan(namedPyramid,{announce:true});return}if(tryAltitudeCommand3(raw))return;if(MathSceneSemantic37.route(raw))return;if(MathSceneRegion32.route(raw))return;if(MathSceneRelations34.route(raw))return;if(MathSceneIntersection33.route(raw))return;if(MathSceneLanguage31.route(raw))return;if(tryIntersection25Chat(raw))return;if(tryExpandPlaneChat3(raw))return;if(tryFaceChat3(raw))return;if(tryDeleteAuxFromChat3(raw))return;if(MathSceneAI.tryHandle(raw))return;interpretLegacy(raw)}
+function interpret(raw){if(MathSceneProblem38.route(raw))return;const namedPyramid=aiNamedPyramidPlan3(raw);if(namedPyramid){MathSceneAI.executePlan(namedPyramid,{announce:true});return}const frustumEarly=aiFrustumPlan3(raw);if(frustumEarly){MathSceneAI.executePlan(frustumEarly,{announce:true});return}if(tryAltitudeCommand3(raw))return;if(MathSceneSemantic37.route(raw))return;if(MathSceneRegion32.route(raw))return;if(MathSceneRelations34.route(raw))return;if(MathSceneIntersection33.route(raw))return;if(MathSceneLanguage31.route(raw))return;if(tryIntersection25Chat(raw))return;if(tryExpandPlaneChat3(raw))return;if(tryFaceChat3(raw))return;if(tryDeleteAuxFromChat3(raw))return;if(MathSceneAI.tryHandle(raw))return;interpretLegacy(raw)}
 
 // v2.1.104: A single named-pyramid command must never fall through to the
 // legacy S.ABCD/S.ABC route. Compound school-problem text still uses the
@@ -6658,6 +6731,12 @@ const aiExampleBtn=$('#aiExampleBtn'),aiLanguageBtn=$('#aiLanguageBtn'),aiRelati
  };
  const setChatBusy31a=busy=>{chatBusy31a=!!busy;prompt.disabled=chatBusy31a;if(chatSend31a)chatSend31a.disabled=chatBusy31a;if(chatAiMode31a)chatAiMode31a.disabled=chatBusy31a;if(chatBusy31a){chatAiStatus31a.textContent='Đang phân tích ý định, đối tượng và thứ tự phụ thuộc…';chatAiStatus31a.dataset.kind='busy'}else renderChatPlannerStatus31a(chatStatusKind31a)};
  const chatClonePlan31a=plan=>{try{return JSON.parse(JSON.stringify(plan||[]))}catch{return []}};
+ const canonicalNativeShapePlan31a=text=>{
+   if(aiSplitClauses(text).length!==1)return null;
+   const frustum=aiFrustumPlan3(text);if(frustum)return frustum;
+   const named=aiNamedPyramidPlan3(text);if(named)return named;
+   const scene3=aiScenePlan3(text);return scene3&&scene3.every(step=>step?.op==='SCENE3D')?scene3:null;
+ };
  async function interpretChatPrompt31a(raw){
    const normalized=aiNormalizeChatPrompt(raw);if(!normalized)return false;
    const mode=chatAiMode31a?.value||'fallback';
@@ -6675,6 +6754,11 @@ const aiExampleBtn=$('#aiExampleBtn'),aiLanguageBtn=$('#aiLanguageBtn'),aiRelati
      if(result.source==='local-fallback'){
        try{return interpret(normalized)}catch(error){reportChatError(normalized,error);return false}
      }
+     // Explicit native-solid intents are canonicalized locally after a remote
+     // response. This prevents an LLM from collapsing “chóp cụt” into the
+     // visually similar but different “hình chóp” operation.
+     const nativeShapePlan=canonicalNativeShapePlan31a(normalized);
+     if(nativeShapePlan){result.plan=nativeShapePlan;result.ok=true;result.source='native-shape-guard'}
      if(!result.ok||!Array.isArray(result.plan)||!result.plan.length){
        const reason=(result.validation?.problems||result.inspection?.problems||[result.error||'AI chưa tạo được kế hoạch an toàn.']).join(' ');
        say(`AI chưa thể thực hiện lệnh: ${reason} Hãy bổ sung tên đối tượng, tọa độ hoặc quan hệ còn thiếu.`);
