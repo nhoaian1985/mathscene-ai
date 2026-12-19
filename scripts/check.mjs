@@ -51,6 +51,7 @@ const preflight = new Function(
 assert.equal(preflight([{ op: "SCENE3D", args: { scene: "cube" } }]).ok, true);
 assert.equal(preflight([{ op: "MIDPOINT2D", args: { name: "M" } }]).ok, false);
 assert.equal(preflight([{ op: "FRUSTUM3D", args: {} }]).ok, true);
+assert.equal(preflight([{ op: "CLARIFY", args: { question: "Chọn loại đáy" } }]).ok, true);
 console.log("Plan preflight regression checks OK: required fields enforced");
 
 const frustumPlanStart = html.indexOf("function aiFrustumPlan3");
@@ -126,6 +127,13 @@ const scenePromptMatrix = [
   ["Vẽ tứ diện", "tetra"],
   ["Vẽ tứ diện đều", "regularTetra"],
   ["Vẽ bát diện đều", "octa"],
+  ["Vẽ khối 4 mặt đều", "regularTetra"],
+  ["Vẽ khối 6 mặt đều", "cube"],
+  ["Vẽ khối 8 mặt đều", "octa"],
+  ["Vẽ khối 12 mặt đều", "dodeca"],
+  ["Vẽ thập nhị diện đều", "dodeca"],
+  ["Vẽ khối 20 mặt đều", "icosa"],
+  ["Vẽ nhị thập diện đều", "icosa"],
   ["Vẽ lăng trụ tam giác", "prism"],
   ["Vẽ hình chóp", "pyramid"],
   ["Vẽ hình trụ", "cylinder"],
@@ -139,10 +147,76 @@ for (const [prompt, scene] of scenePromptMatrix) assert.equal(scenePlan(prompt)?
 assert.equal(scenePlan("Vẽ hình chóp, dựng đường cao"), null);
 console.log(`Unified 3D scene planner checks OK: ${scenePromptMatrix.length} native prompt families`);
 
+const clarificationStart = html.indexOf("function aiClarify3DPlan3");
+const clarificationEnd = html.indexOf("function aiScenePlan3", clarificationStart);
+assert.ok(clarificationStart >= 0 && clarificationEnd > clarificationStart, "3D clarification planner is missing");
+const clarificationPlan = new Function(
+  "aiFoldVN",
+  "parseBaseSpecFromText3",
+  "baseSpec3",
+  "aiStep",
+  `${html.slice(clarificationStart, clarificationEnd)}; return ai3DClarificationPlan3;`,
+)(
+  (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim(),
+  (value) => {
+    if (/hinh\s+vuong/.test(value)) return { type: "square", n: 4, regular: true };
+    if (/tam\s+giac/.test(value)) return { type: "triangle", n: 3, regular: /deu/.test(value) };
+    if (/luc\s+giac/.test(value)) return { type: "polygon", n: 6, regular: /deu/.test(value) };
+    return null;
+  },
+  (type, n, regular) => ({ type, n, regular }),
+  (op, args, dsl, desc) => ({ op, args, dsl, desc }),
+);
+assert.equal(clarificationPlan("Vẽ lăng trụ")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ hình chóp")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ chóp")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ hình chóp đều")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ hình chóp cụt")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ hình chóp cụt đều"), null);
+assert.equal(clarificationPlan("Vẽ hình chóp cụt đều có đáy là hình vuông"), null);
+assert.equal(clarificationPlan("Vẽ hình hộp")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ hình hộp chữ nhật"), null);
+assert.equal(clarificationPlan("Vẽ khối đa diện")?.[0]?.op, "CLARIFY");
+assert.equal(clarificationPlan("Vẽ khối 12 mặt đều"), null);
+assert.equal(clarificationPlan("Vẽ mặt phẳng")?.[0]?.op, "CLARIFY");
+console.log("3D clarification checks OK: ambiguous prompts ask before drawing");
+
+const platonicStart = html.indexOf("function regularIcosaData3");
+const platonicEnd = html.indexOf("function polygonVertexNames3", platonicStart);
+assert.ok(platonicStart >= 0 && platonicEnd > platonicStart, "Platonic solid mesh builders are missing");
+const platonicMeshes = new Function(
+  "vcross", "vsub", "vadd", "vscale", "vunit", "vdot", "polygonVertexNames3", "mesh",
+  `${html.slice(platonicStart, platonicEnd)}; return { regularIcosaMesh, regularDodecaMesh };`,
+)(
+  (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  (a, b) => a.map((x, i) => x - b[i]),
+  (a, b) => a.map((x, i) => x + b[i]),
+  (a, k) => a.map(x => x * k),
+  (a) => { const length = Math.hypot(...a); return length ? a.map(x => x / length) : null; },
+  (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0),
+  (n) => Array.from({ length: n }, (_, i) => `P${i + 1}`),
+  (name, v, e, f, meta) => ({ name, v, e, f, meta }),
+);
+const icosaGeometry = platonicMeshes.regularIcosaMesh();
+const dodecaGeometry = platonicMeshes.regularDodecaMesh();
+assert.equal(Object.keys(icosaGeometry.v).length, 12);
+assert.equal(icosaGeometry.e.length, 30);
+assert.equal(icosaGeometry.f.length, 20);
+assert.equal(Object.keys(dodecaGeometry.v).length, 20);
+assert.equal(dodecaGeometry.e.length, 30);
+assert.equal(dodecaGeometry.f.length, 12);
+assert.ok(dodecaGeometry.f.every(face => face.length === 5));
+console.log("Platonic mesh checks OK: icosahedron and dodecahedron topology");
+
 const interpretSource = html.slice(html.indexOf("function interpret(raw)"), html.indexOf("// v2.1.104", html.indexOf("function interpret(raw)")));
 assert.ok(interpretSource.indexOf("frustumEarly") < interpretSource.indexOf("MathSceneSemantic37.route"), "Frustum must win over the semantic pyramid route");
+assert.ok(interpretSource.indexOf("clarificationEarly") < interpretSource.indexOf("MathSceneSemantic37.route"), "Clarification must win over the semantic pyramid route");
 assert.match(html, /function dragFrustumSolid3\(id,d\)/);
 assert.match(html, /meta\.solidType==='frustum'/);
+assert.match(html, /aiPendingClarification3/);
+assert.match(html, /op==='CLARIFY'/);
+assert.match(html, /function regularDodecaMesh\(\)/);
+assert.match(html, /function regularIcosaMesh\(\)/);
 console.log("Frustum routing/drag constraint checks OK: square base preserved and semantic hijack blocked");
 
 // The chat must stay connected to the planner boundary and expose a visible
